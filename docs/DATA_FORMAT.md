@@ -366,6 +366,10 @@ These notes describe how the app reads data that already exists. They add no fie
 - Archive: the topic picker dims days without that topic (from the day's `tags`, refined by the search index once it is built).
 - The search index version is 6 (it rebuilds once after this update).
 
+### Lead stories slider (app only; no data change)
+
+On the latest edition's Today page, `parallax.js` shows the first 5 news cards (after the `dup_of` fold, skipping "no new update" filler) as a Lead stories strip with our own topic art. Each opens its `?card=<id>` report; the last slide and the "News desk →" link open the News desk. Those 5 leave the story list; the next 5 sit under "More stories". The News desk and archived editions are unchanged. No new fields are read.
+
 ## Peer intelligence (`peer_intel`, additive; content upgrade step 1, 11 Nov 2026)
 Built by `content_upgrade.py` (called from `export_json.export()`), identical in both repos.
 - **Inputs:** `data/peer_intel_seed.json` (entries re-read from filings; public-safe, no private fields) plus any

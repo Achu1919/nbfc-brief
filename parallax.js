@@ -50,12 +50,12 @@ function html(cs,h){cs=(cs||[]).filter(function(c){return c&&c.t&&!/no new updat
     inner='<span class="ps-frame"><span class="ps-img" data-focus="50% 50%">'+art(c.cat)+'</span><span class="ps-scrim"></span>'+
       '<span class="ps-top"><span class="ps-chip">'+(c.cat?h.hubIcon(c.cat,13):'')+'<span>'+esc(hub?hub.n:'News')+'</span></span>'+(i===0?'<span class="ps-chip ps-kick">Top story</span>':'')+'</span>'+
       '<span class="ps-cap"><span class="ps-h">'+esc(c.t)+'</span>'+(src&&src.l?'<span class="ps-src">'+esc(src.l)+'</span>':'')+'</span></span>';
-    return '<div class="ps-slide" data-ps-slide role="group"'+(readable?' aria-roledescription="slide" aria-label="'+(i+1)+' of '+cs.length+': '+esc(c.t)+'"':' aria-hidden="true"')+'>'+
+    return '<div class="ps-slide" data-ps-slide role="group"'+(readable?' aria-roledescription="slide" aria-label="'+(i+1)+' of '+(cs.length+(desk?1:0))+': '+esc(c.t)+'"':' aria-hidden="true"')+'>'+
       (c.href?'<a class="ps-link" href="'+esc(c.href)+'" draggable="false"'+(readable?'':' tabindex="-1"')+'>'+inner+'</a>':'<span class="ps-link">'+inner+'</span>')+'</div>';}).join('')+
     (desk?function(){var inner='<span class="ps-frame ps-frame-end"><span class="ps-img" data-focus="50% 50%">'+art('desk')+'</span><span class="ps-scrim"></span>'+
       '<span class="ps-top"><span class="ps-chip"><span>News desk</span></span></span>'+
       '<span class="ps-cap"><span class="ps-h">All of today’s news</span><span class="ps-src">Open News desk <span aria-hidden="true">→</span></span></span></span>';
-      return '<div class="ps-slide ps-end" data-ps-slide data-ps-end role="group"'+(readable?' aria-roledescription="slide" aria-label="All of today’s news. Open News desk"':' aria-hidden="true"')+'>'+
+      return '<div class="ps-slide ps-end" data-ps-slide data-ps-end role="group"'+(readable?' aria-roledescription="slide" aria-label="'+(cs.length+1)+' of '+(cs.length+1)+': All of today’s news. Open News desk"':' aria-hidden="true"')+'>'+
         '<a class="ps-link" href="'+esc(desk)+'" draggable="false"'+(readable?'':' tabindex="-1"')+'>'+inner+'</a></div>';}():'');};
   var t='';for(var k=0;k<COPIES;k++)t+=slides(k===LEAD);
   return '<section class="pslider" aria-labelledby="h-ps" data-moving="false" data-dragging="false" data-st>'+defs()+

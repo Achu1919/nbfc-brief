@@ -454,14 +454,24 @@ function viewToday(day){
     sub:esc((live(day)?'':day.label+' \u00b7 ')+status(day)),tools:edNav(day)});
   var main='',side='';
   h+=ticker(day)+glance(day,st);
-  var sc=storyCards(day);
+  /* Lead stories (parallax.js): the top 5 news cards open Today as a slider and leave the list; the next MORE_MAX sit under 'More stories'; the News desk keeps them all */
+  var sc='',psShown=false,MORE_MAX=5;
+  if(window.NBPS&&day.id===M.days[0].id){
+    try{
+      var psPool=dayCards(day,99).filter(function(c){return c&&c.t&&!/no new update/i.test(c.t);});
+      var psLead=psPool.slice(0,5);
+      var psMark=NBPS.html(psLead,{HUB:HUB,esc:esc,hubIcon:hubIcon,desk:'#/'+day.id+'/read/01-daily-watch'});
+      if(psMark){main+=psMark;psShown=true;if(psPool.length>psLead.length)sc=storyCards(day,{cards:psPool.slice(psLead.length,psLead.length+MORE_MAX),title:'More stories',noKick:true});}
+      else sc=storyCards(day);
+    }catch(e){sc=storyCards(day);}
+  }else sc=storyCards(day);
   if(window.NBCU&&day.id===M.days[0].id){try{main+=NBCU.fxBanner()+NBCU.nudge(day);}catch(e){}}
   if(window.NBCU&&NBCU.contStrip){try{main+=NBCU.contStrip(day);}catch(e){}}
   /* Coming up: events in the next 7 days (events.js); latest edition only, hidden when there is nothing */
   if(window.NBEV){try{main+=NBEV.todayStrip(day);}catch(e){}}
   if(window.NBCU&&NBCU.weekCard){try{main+=NBCU.weekCard(day);}catch(e){}}
   if(sc)main+=sc;
-  else main+=live(day)&&nr&&nr.missing?'<div class="g card empty" data-st><h2>The news desk has not filed yet</h2><p>The 7:00 AM job has not filed for '+esc(day.label)+' yet. This page offers a refresh when it does.</p></div>':'<div class="g card empty" data-st><h2>The news desk did not arrive</h2><p>The 7:00 AM job left no file for '+esc(day.label)+'.</p></div>';
+  else if(!psShown)main+=live(day)&&nr&&nr.missing?'<div class="g card empty" data-st><h2>The news desk has not filed yet</h2><p>The 7:00 AM job has not filed for '+esc(day.label)+' yet. This page offers a refresh when it does.</p></div>':'<div class="g card empty" data-st><h2>The news desk did not arrive</h2><p>The 7:00 AM job left no file for '+esc(day.label)+'.</p></div>';
   main+=goldCard(day,false)+circBlock(day);
   /* markets carousel */
   var tiles=MARKET_ORDER.map(function(k2){var it=item(day,k2);if(!it)return '';var d=dirOf(it);
@@ -838,13 +848,13 @@ var RKEY={news:'01-daily-watch',rules:'02-regulation',weekly:'03-weekly-analysis
 function readHref(id,report,title,sec){var rk=RKEY[report]||report||'01-daily-watch';
   return '#/'+id+'/read/'+rk+'?hl='+encodeURIComponent(flatT(title).slice(0,40))+(sec?'&sec='+encodeURIComponent(slug(sec)):'');}
 /* the edition's story cards: day.cards[] from the publisher, else the URGENT stories parsed from the news desk */
-function dayCards(day){var C=Array.isArray(day.cards)?day.cards.filter(function(c){return c&&c.title&&(c.report==='news'||c.report==='01-daily-watch');}):[];
+function dayCards(day,lim){var C=Array.isArray(day.cards)?day.cards.filter(function(c){return c&&c.title&&(c.report==='news'||c.report==='01-daily-watch');}):[];
   if(C.length){var ids={},also={};C.forEach(function(c){if(typeof c.id==='string')ids[c.id]=1;});
     /* dup_of: a second card on the same thread in this edition folds under its primary ("Also in: <section>") */
     C=C.filter(function(c){var p=typeof c.dup_of==='string'&&c.dup_of!==c.id&&ids[c.dup_of]?c.dup_of:null;if(!p)return true;
       var sec=String(c.section||'').split(' \u00b7 ').pop()||c.title;(also[p]=also[p]||[]).push(noCites(stripMd(sec)));return false;});
     var st=C.filter(function(c){return c.kind==='story';}),rest=C.filter(function(c){return c.kind!=='story';});
-    return st.concat(rest).slice(0,Math.max(4,Math.min(6,st.length||6))).map(function(c){var src=c.source&&c.source.url?{l:c.source.name||'source',u:c.source.url}:null;
+    return st.concat(rest).slice(0,lim||Math.max(4,Math.min(6,st.length||6))).map(function(c){var src=c.source&&c.source.url?{l:c.source.name||'source',u:c.source.url}:null;
       return {t:noCites(stripMd(c.title)),sum:c.summary||'',imp:c.impact||'',src:src?[src]:[],cat:catOf(c.tags,c.kind==='story'?'Story':'News',c.section,c.category),tags:tg0(c.tags),href:cardLink(day.id,c),raw:c,day:day.id,also:also[c.id]||[]};});}
   var T=(Array.isArray(day.story_tags)?day.story_tags:[]).filter(function(e){return e&&e.kind==='story';});
   return stories(day).slice(0,6).map(function(s,i){var f=flatT(s.h).slice(0,30),e=null;
@@ -863,9 +873,10 @@ function storyCard(c,i){var h=HUB[c.cat],src=(c.src||[]).filter(function(x){retu
     (c.also&&c.also.length?'<p class="also">Also in: '+esc(c.also.join(', '))+'</p>':'')+
     (X&&X.badge?'<p class="by srcl">'+srcHtml+'</p>'+X.srcList+'<div class="sc-f">'+X.badge+more+'</div>':
       (X?X.srcList:'')+'<div class="sc-f"><span class="by'+(X&&X.srcLine?' srcl':'')+'">'+srcHtml+'</span>'+more+'</div>')+'</article>';}
-function storyCards(day){var cs=dayCards(day);if(!cs.length)return '';
-  return '<section aria-labelledby="h-stories" class="stories"><div class="sec" data-st><h2 id="h-stories">'+(day.id===M.days[0].id&&live(day)?'Today\u2019s stories':'The day\u2019s stories')+'</h2><a class="aside" href="#/'+day.id+'/read/01-daily-watch">News desk \u2192</a></div>'+
-    '<div class="scards">'+cs.map(storyCard).join('')+'</div></section>';}
+function storyCards(day,opt){opt=opt||{};var cs=opt.cards||dayCards(day);if(!cs.length)return '';
+  var title=opt.title||(day.id===M.days[0].id&&live(day)?'Today\u2019s stories':'The day\u2019s stories');
+  return '<section aria-labelledby="h-stories" class="stories"><div class="sec" data-st><h2 id="h-stories">'+title+'</h2><a class="aside" href="#/'+day.id+'/read/01-daily-watch">News desk \u2192</a></div>'+
+    '<div class="scards">'+cs.map(function(c,i){return storyCard(c,opt.noKick?-1:i);}).join('')+'</div></section>';}
 /* latest circulars: latest.json latest_circulars[] when published, else built from the search index by hubs.js */
 var RSTAT={'new':'New',draft:'Draft','in-force':'In force',deadline:'Deadline'};
 /* drop a leading copy of the ref number ("IBBI/CIRP/109/2026 (30 Oct): ...") since the ref is shown below */
