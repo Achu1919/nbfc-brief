@@ -51,7 +51,7 @@ Sources: [AGLOC](https://www.agloc.org/) · [Economic Times, 26 Nov — carried]
 
 The dated items of 23 November–3 December; nothing is dated 3 December. The 2 December items are new since Wednesday; earlier items are carried.
 
-- **2 Dec, RBI releases:** eleven items; two drafts open for public comments — wilful defaulters and large defaulters, and deposit acceptance norms for NBFCs and HFCs; not assessed here ([press releases](https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx))
+- **2 Dec, RBI releases:** eleven items; two drafts open for public comments — the draft RBI (Commercial Banks – Treatment of Wilful Defaulters and Large Defaulters) Directions, 2026, comments by 28 Dec 2026 ([release](https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=64107)), and the draft deposit-acceptance amendments for NBFCs and HFCs, comments by 24 Dec 2026 ([release](https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=64105))
 - **1 Dec, SEBI:** Technology Governance framework of Subsidiaries of Market Infrastructure Institutions (MIIs) — legal circulars ([listing](https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=1&ssid=7&smid=0))
 - **1 Dec, RBI releases:** the ten items listed in Wednesday's edition; none an NBFC circular ([press releases](https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx))
 - **30 Nov, RBI:** the four entries above — UCB Guidelines 2026 and Repeal, the Supreme Court order compliance item, and the money-markets Directions 2026 ([notifications](https://www.rbi.org.in/Scripts/NotificationUser.aspx))
@@ -75,7 +75,8 @@ Carried from Wednesday, with today's effective date now live.
 - **4 Dec 2026:** IIFL Finance's EGM on the preferential issue, a listed-peer item ([intimation](https://nsearchives.nseindia.in/corporate/IIFL_12112026004505_SE_Intimation.pdf))
 - **13 Dec 2026:** Muthoot Microfin's postal ballot on related-party transactions with Muthoot Fincorp, its holding company, closes; results by 15 December ([notice](https://nsearchives.nseindia.in/corporate/muthootmicrofin_13112026170655_PostalBallotNoticeNov2026SD.pdf))
 - **14 Dec 2026:** comments due on the RBI draft e-banking safeguards directions — banks only, not a rule in force ([draft](https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=64026))
-- **Comments open, no date stated:** the two 2 December drafts — wilful defaulters and large defaulters, and NBFC/HFC deposit norms — invite public comments; no deadline appears in their titles ([press releases](https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx))
+- **24 Dec 2026:** comments due on the RBI draft (Non-Banking Financial Companies – Acceptance of Public Deposits) Amendment Directions, 2026 and the draft (Housing Finance Companies) Fourth Amendment Directions, 2026 (RBI Press Release 2026-2027/1627) ([press release](https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=64105))
+- **28 Dec 2026:** comments due on the draft RBI (Commercial Banks – Treatment of Wilful Defaulters and Large Defaulters) Directions, 2026 (RBI Press Release 2026-2027/1629) ([press release](https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=64107))
 - **1 Apr 2027:** the four parallel securitisation amendments take effect, the NBFC one among them ([NBFC text](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13755&Mode=0))
 - **1 Jul 2027:** the money-mule SOP KYC amendments take effect for banks only; no NBFC obligation ([release](https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=64062))
 
