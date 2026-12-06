@@ -8,6 +8,8 @@
 !/search.js
 !/hubs.js
 !/events.js
+!/parallax.js
+!/parallax.css
 !/app.css
 !/sw.js
 !/manifest.webmanifest

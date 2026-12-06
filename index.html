@@ -20,7 +20,9 @@ if(t!=='light'&&t!=='dark')t=window.matchMedia&&matchMedia('(prefers-color-schem
 document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='dark'?'#0E0F12':'#F3F1EC';})();
 </script>
 <link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/parallax.css">
 <script src="/cu.js" defer></script>
+<script src="/parallax.js" defer></script>
 <script src="/app.js" defer></script>
 <script src="/events.js" defer></script>
 </head>
