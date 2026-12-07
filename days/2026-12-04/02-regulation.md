@@ -53,7 +53,7 @@ The dated items of 23 November–4 December; nothing is dated 4 December. The 3 
 - **3 Dec, RBI releases:** seven items, none NBFC-specific by title — auction notices, model-risk guidance, SFB-transition guidelines, AD disclosure guidance, money-market operations ([press releases](https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx))
 - **3 Dec, RBI notifications:** two entries — the Universal Banks Licensing Amendment Guidelines, 2026, and the FERR amendment ([notifications](https://www.rbi.org.in/Scripts/NotificationUser.aspx))
 - **3 Dec, SEBI:** three entries — REIT exit-offer review, InvIT unitholder-threshold and exit-offer review, MII BCP/DR measures; none NBFC ([listing](https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=1&ssid=7&smid=0))
-- **2 Dec, RBI releases:** eleven items; two drafts open for public comments — wilful defaulters and large defaulters, and deposit acceptance norms for NBFCs and HFCs; not assessed here ([press releases](https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx))
+- **2 Dec, RBI releases:** eleven items; two drafts open for public comments — the draft RBI (Commercial Banks – Treatment of Wilful Defaulters and Large Defaulters) Directions, 2026, comments by 28 Dec 2026 ([release](https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=64107)), and the draft deposit-acceptance amendments for NBFCs and HFCs, comments by 24 Dec 2026 ([release](https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=64105))
 - **1 Dec, SEBI:** Technology Governance framework of Subsidiaries of Market Infrastructure Institutions (MIIs) — legal circulars ([listing](https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=1&ssid=7&smid=0))
 - **1 Dec, RBI releases:** the ten items listed in Wednesday's edition; none an NBFC circular ([press releases](https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx))
 - **30 Nov, RBI:** the four entries above — UCB Guidelines 2026 and Repeal, the Supreme Court order compliance item, and the money-markets Directions 2026 ([notifications](https://www.rbi.org.in/Scripts/NotificationUser.aspx))
@@ -72,12 +72,13 @@ Carried from Thursday, with two dates live today and one new company date.
 
 - **4 Dec 2026, due today:** the RBI Monetary Policy Committee's decision, ending its 2–4 December meeting ([notice](https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=62422))
 - **4 Dec 2026, today:** IIFL Finance's EGM on the preferential issue, a listed-peer item ([intimation](https://nsearchives.nseindia.in/corporate/IIFL_12112026004505_SE_Intimation.pdf))
-- **7 Dec 2026:** Muthoot Fincorp's Tranche II NCD issue opens Monday 7 December, closes Friday 18 December — ₹300 crore base, ₹700 crore aggregate ([investor page](https://www.muthootfincorp.com/investors))
+- **7 Dec 2026:** Muthoot Fincorp's Tranche II NCD issue opens 7 Dec 2026, closes 18 Dec 2026 — ₹300 crore base, ₹700 crore aggregate ([investor page](https://www.muthootfincorp.com/investors))
 - **3 Dec 2026, in force since Wednesday:** SEBI's KYC process changes for non-resident individual clients ([circular](https://www.sebi.gov.in/legal/circulars/nov-2026/review-of-know-your-client-process-for-individual-person-resident-outside-india-clients_105603.html))
 - **1 Dec 2026, in force since Tuesday:** the CRR daily-maintenance change for scheduled banks (90% from 99%) and SEBI's FPI KYC review periodicity changes ([CRR notification](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13759&Mode=0))
 - **13 Dec 2026:** Muthoot Microfin's postal ballot on related-party transactions with Muthoot Fincorp, its holding company, closes; results by 15 December ([notice](https://nsearchives.nseindia.in/corporate/muthootmicrofin_13112026170655_PostalBallotNoticeNov2026SD.pdf))
 - **14 Dec 2026:** comments due on the RBI draft e-banking safeguards directions — banks only, not a rule in force ([draft](https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=64026))
-- **Comments open, no date stated:** the two 2 December drafts — wilful defaulters and large defaulters, and NBFC/HFC deposit norms — invite public comments; no deadline in their titles ([press releases](https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx))
+- **24 Dec 2026:** comments due on the RBI draft (Non-Banking Financial Companies – Acceptance of Public Deposits) Amendment Directions, 2026 and the draft (Housing Finance Companies) Fourth Amendment Directions, 2026 (RBI Press Release 2026-2027/1627) ([press release](https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=64105))
+- **28 Dec 2026:** comments due on the draft RBI (Commercial Banks – Treatment of Wilful Defaulters and Large Defaulters) Directions, 2026 (RBI Press Release 2026-2027/1629) ([press release](https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=64107))
 - **1 Apr 2027:** the four parallel securitisation amendments take effect, the NBFC one among them ([NBFC text](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13755&Mode=0))
 - **1 Jul 2027:** the money-mule SOP KYC amendments take effect for banks only; no NBFC obligation ([release](https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=64062))
 
@@ -87,4 +88,4 @@ Carried from Thursday, with two dates live today and one new company date.
 - The MPC's decision is due today, 4 December; no MPC document is covered in this edition.
 - The bands — 85/80/75 since 1 April 2026 — stand unchanged.
 - AGLOC's 4 December ceiling is ₹9,942 at 85%, up ₹215 from Wednesday's block.
-- Muthoot Fincorp's Tranche II NCD opens Monday 7 December; the 23 November securitisation amendment remains the operative NBFC item.
+- Muthoot Fincorp's Tranche II NCD opens 7 Dec 2026; the 23 November securitisation amendment remains the operative NBFC item.

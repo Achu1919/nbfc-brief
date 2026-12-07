@@ -1,5 +1,5 @@
 {
- "_comment": "Backfill scope A (Sai, 11 Nov 2026): story ids for cards from 1 Oct 2026. Keys are card ids; title_hash guards against card renumbering. _threads: per-thread stable neutral title (<= 60 chars), audited regulators (only when a regulator action is the news) and an optional sourced next step.",
+ "_comment": "Backfill scope A (11 Nov 2026): story ids for cards from 1 Oct 2026. Keys are card ids; title_hash guards against card renumbering. _threads: per-thread stable neutral title (<= 60 chars), audited regulators (only when a regulator action is the news) and an optional sourced next step.",
  "_aliases": {
   "2026-11-06-muthoot-fincorp-ncd-status": "mfl-ncd-2026-tranche-1",
   "2026-11-07-muthoot-fincorp-tranche-i-ncd": "mfl-ncd-2026-tranche-1"
@@ -989,6 +989,20 @@
   },
   "rbi-mpc-dec-2026": {
    "title": "RBI MPC December 2026 policy",
+   "regulators": [
+    "rbi"
+   ]
+  },
+  "mfl-icra-bluebell-2026-ptc": {
+   "title": "ICRA rating on Muthoot Fincorp's Bluebell Trust PTCs",
+   "regulators": []
+  },
+  "veritas-finance-ipo-2026": {
+   "title": "Veritas Finance IPO",
+   "regulators": []
+  },
+  "rbi-nbfc-deposit-draft-2026-12": {
+   "title": "RBI draft deposit-acceptance amendments for NBFCs and HFCs",
    "regulators": [
     "rbi"
    ]
