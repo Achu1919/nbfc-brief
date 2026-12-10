@@ -1042,6 +1042,38 @@
   "niif-ifl-ncrps-2026-12": {
    "title": "NIIF IFL preference-share issue",
    "regulators": []
+  },
+  "us-fed-rates-2026-12": {
+   "title": "US Federal Reserve rate decisions",
+   "regulators": []
+  },
+  "gold-loan-margin-calls-2026-11": {
+   "title": "Gold-loan margin calls and LTV breaches",
+   "regulators": []
+  },
+  "cti-gold-auction-relief-plea-2026-12": {
+   "title": "Trade body's plea to RBI on gold-loan auctions",
+   "regulators": []
+  },
+  "rbi-sgb-redemption-prices": {
+   "title": "RBI Sovereign Gold Bond redemption prices",
+   "regulators": [
+    "rbi"
+   ]
+  },
+  "manappuram-crisil-rating-2026-12": {
+   "title": "Crisil rating on Manappuram Finance",
+   "regulators": []
+  },
+  "incred-holdings-ipo-2026": {
+   "title": "InCred Holdings IPO",
+   "regulators": []
+  },
+  "rbi-qsafe-report-2026-12": {
+   "title": "RBI Q-SAFE committee report on quantum technology",
+   "regulators": [
+    "rbi"
+   ]
   }
  },
  "2026-10-23-rules-35": {
