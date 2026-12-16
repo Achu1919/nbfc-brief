@@ -1158,6 +1158,16 @@
   "edelweiss-ncd-2026-12": {
    "title": "Edelweiss Financial Services NCD issue",
    "regulators": []
+  },
+  "jio-credit-bofa-stake-2026-12": {
+   "title": "Bank of America stake in Jio Credit",
+   "regulators": []
+  },
+  "rbi-branch-authorisation-bc-2026-12": {
+   "title": "RBI Branch Authorisation rules for banks",
+   "regulators": [
+    "rbi"
+   ]
   }
  },
  "2026-10-23-rules-35": {
