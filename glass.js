@@ -78,11 +78,13 @@ function rolls(root){if(!LG||!LG.rollTo)return;var els=(root||D).querySelectorAl
    moves, and while the page is hidden: the bars keep the frame they last drew. Once the scroll has ended (scrollend) it is let go when the main
    thread is next free, and draws once, taking one picture of where the page came to rest. Idle, the engine sleeps
    by itself (it runs only while something on the glass moves). */
-var HS={scroll:false,slide:false,touch:false,hidden:D.hidden},relT=0,scrT=0;G.held=false;G.holds=0;
+var HS={scroll:false,slide:false,touch:false,hidden:D.hidden},relT=0,relI=0,scrT=0;G.held=false;G.holds=0;
 var ric=window.requestIdleCallback||function(f){return setTimeout(f,50);},cic=window.cancelIdleCallback||clearTimeout;
 function holdSync(){if(!E||!E.hold)return;var on=HS.scroll||HS.slide||HS.touch||HS.hidden;
-  if(on){if(relT){cic(relT);relT=0;}if(!G.held){G.held=true;G.holds++;E.hold(true);}return;}
-  if(G.held&&!relT)relT=ric(function(){relT=0;if(HS.scroll||HS.slide||HS.touch||HS.hidden)return;G.held=false;E.hold(false);},{timeout:180});}
+  if(on){if(relT){clearTimeout(relT);relT=0;}if(relI){cic(relI);relI=0;}if(!G.held){G.held=true;G.holds++;E.hold(true);}return;}
+  /* let go 350 ms after the last scroll, swipe or glide has ended, when the main thread is next free: a run of quick
+     flicks while reading costs one new picture at the end, not one per flick */
+  if(G.held&&!relT&&!relI)relT=setTimeout(function(){relT=0;relI=ric(function(){relI=0;if(HS.scroll||HS.slide||HS.touch||HS.hidden)return;G.held=false;E.hold(false);},{timeout:200});},350);}
 function watchHold(){
   var hasEnd='onscrollend' in window;
   function scrolled(){if(!HS.scroll){HS.scroll=true;holdSync();}
