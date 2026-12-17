@@ -10,6 +10,11 @@
 !/events.js
 !/parallax.js
 !/parallax.css
+!/glass.js
+!/glass.css
+!/lg-engine.js
+!/LICENSES
+!/LICENSES/**
 !/app.css
 !/sw.js
 !/manifest.webmanifest

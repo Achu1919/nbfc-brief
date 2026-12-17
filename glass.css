@@ -1,0 +1,38 @@
+/* glass.css: Liquid Glass chrome (glass.js). Glass is chrome, content is paper: story cards, the lead slider and
+   tables never get glass. Engine: bilalgursen/liquid-glass, MIT, (c) 2026 Bilal Abdullah Gürşen (/LICENSES/liquid-glass-MIT.txt). */
+
+/* Once the WebGL glass has drawn its first frame, the CSS glass under it steps aside. Context lost: data-glass-ready
+   goes, and the CSS glass is back. */
+html.lgw #tp[data-glass-ready]>.lg,html.lgw #tabbar[data-glass-ready]>.lg{display:none}
+#tp[data-glass-ready],#tabbar[data-glass-ready]{box-shadow:none}
+
+/* Tab bar: the travelling lens replaces the sliding blob. At rest the flat highlight shows; while the lens moves it hides. */
+html.lgw-tabs #tabbar>.ind{display:none}
+.lg-hl{position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--blob);box-shadow:var(--blob-shadow);pointer-events:none}
+#tabbar[data-glass-moving] .lg-hl{opacity:0}
+#tabbar a[data-glass-option]{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+
+/* Search field: the clear button is a droplet of the field's glass at its end (GlassInput). The text's room closes as
+   the body pulls back; the cross comes in out of a blur once the droplet has pinched off. Without WebGL the button is
+   the plain one search.js always had. */
+html.lgw .sx-f[data-glass-host]{overflow:visible}
+html.lgw .sx-f[data-glass-host]>.lg-gap{flex:none;width:0;margin-left:-8px;transition:width .3s cubic-bezier(.2,.8,.2,1)}
+html.lgw .sx-f[data-glass-host][data-out]>.lg-gap{width:36px}
+html.lgw .sx-f[data-glass-host]>.sx-x{position:absolute;right:-1px;top:50%;translate:0 -50%;height:100%;width:auto;aspect-ratio:1;border-radius:50%;
+  background:transparent!important;outline-offset:2px}
+html.lgw .sx-f[data-glass-host]>.sx-x[hidden]{display:grid!important;visibility:hidden;pointer-events:none}
+html.lgw .sx-f[data-glass-host]>.sx-x{opacity:0;scale:.4;filter:blur(6px);transition:opacity .15s cubic-bezier(.2,.8,.2,1),scale .15s cubic-bezier(.2,.8,.2,1),filter .15s cubic-bezier(.2,.8,.2,1)}
+html.lgw .sx-f[data-glass-host][data-out]>.sx-x{opacity:.8;scale:1;filter:none;transition-duration:.3s;transition-delay:.15s}
+html.lgw .sx-f[data-glass-host]>.sx-x:focus-visible{opacity:1;outline:2px solid var(--focus,#3291FF)}
+
+/* Rolling drum digits sit on the figure's own baseline and colour. */
+.v.num[data-roll]{display:inline-flex;align-items:center}
+.v.num[data-roll]>.t-reel{--reel-cell:1.25em}
+
+/* prefers-reduced-motion: no transitions on the droplet's cross (the engine and the drums already hold still). */
+@media (prefers-reduced-motion:reduce){html.lgw .sx-f[data-glass-host]>.lg-gap,html.lgw .sx-f[data-glass-host]>.sx-x{transition:none}
+  html.lgw .sx-f[data-glass-host]>.sx-x{filter:none}}
+/* prefers-reduced-transparency: solid bars, no glass at all (glass.js does not start the engine either). */
+@media (prefers-reduced-transparency:reduce){
+  .lg,html.lgx .lg,.tabbar>.lg,html.lgx .tabbar>.lg{background:var(--chrome-solid)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;filter:none!important}
+  .tabbar .ind,html.lgx .tabbar .ind{background:var(--surface-2,var(--blob))!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
