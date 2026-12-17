@@ -239,6 +239,17 @@ TAG_TOPICS = {
                             r"\bcommercial\s+vehicles?\b", r"\bused\s+vehicles?\b")],
     "policy": [re.compile(r"\bMPC\b"), _rx(r"\bmonetary\s+policy\b", r"\bpolicy\s+rate\b", r"\bUnion\s+Budget\b", r"\bscheme\b",
                                           r"\bconsultation\b", r"\bframework\b", r"\bregulatory\s+(?:change|reform)s?\b")],
+    # AI & tech. Never a bare \bAI\b: "Annex AI" (a roman-numeral annex), AIF/AIFI and names would match.
+    # "AI" counts only inside an AI phrase, and only in capitals (case-sensitive), so "said"/"Air" never match.
+    "ai-tech": [_rx(r"\bartificial\s+intelligence\b", r"\bgenerative\s+AI\b", r"\bgen-?AI\b", r"\bmachine[- ]learning\b",
+                    r"\bdeep[- ]learning\b", r"\blarge[- ]language[- ]models?\b", r"\bagentic\s+AI\b",
+                    r"\bquantum[- ](?:technolog\w*|computing|secure|readiness)\b", r"\bQ-SAFE\b",
+                    r"\btechnology\s+governance\b", r"\bcyber-?security\b"),
+                re.compile(r"\bRAAI\b|\bLLMs?\b|"
+                           r"\bAI[- ](?:driven|based|powered|led|enabled|generated|models?|tools?|governance|strategy|guidance|"
+                           r"agents?|adoption|risks?|systems?|use|usage|dependencies|chatbots?)\b|"
+                           r"(?i:\b(?:adoption|use|usage|deployment)\s+of\s+AI\b|\bthird-party\s+AI\b|\bresponsible\s+AI\b)|"
+                           r"(?i:\bAI\s+(?:in|for)\s+(?:the\s+)?(?:P&L|finance|financial|lending|credit|banking|NBFCs?)\b)")],
 }
 TAG_MAPS = {"companies": TAG_COMPANIES, "regulators": TAG_REGULATORS, "topics": TAG_TOPICS}
 TAG_LABELS = {
@@ -255,7 +266,7 @@ TAG_LABELS = {
     "funding": "Funding", "rates": "Rates", "gold-price": "Gold price", "markets": "Markets", "asset-quality": "Asset quality",
     "microfinance": "Microfinance", "digital-lending": "Digital lending", "ipo": "IPO", "m-and-a": "M&A",
     "enforcement": "Enforcement", "macro": "Macro", "housing-finance": "Housing finance", "vehicle-finance": "Vehicle finance",
-    "policy": "Policy",
+    "policy": "Policy", "ai-tech": "AI & tech",
 }
 _URL = re.compile(r"\(\s*https?://[^)\s]*\s*\)|<https?://[^>\s]*>|https?://\S+")
 _IMPACT = re.compile(r"why it matters|possible impact on", re.I)
