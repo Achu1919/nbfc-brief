@@ -11,7 +11,7 @@
 (function(){'use strict';
 var D=document,H=D.documentElement,mm=function(q){return window.matchMedia?matchMedia(q):{matches:false,addEventListener:function(){}};};
 var RT=mm('(prefers-reduced-transparency: reduce)'),FC=mm('(forced-colors: active)'),RM=mm('(prefers-reduced-motion: reduce)'),MOB=mm('(max-width: 899.98px)');
-var off=/[?&]glass=off\b/.test(location.search);
+var off=/[?&]glass=off\b/.test(location.search+location.hash);
 var G=window.NBGlass={mode:'pending',views:{},rolls:0};
 function setMode(m){G.mode=m;H.dataset.glass=m;}
 setMode(off?'off':RT.matches?'solid':FC.matches?'css':'pending');
@@ -24,17 +24,16 @@ function canvasIn(host,first){var c=D.createElement('canvas');c.setAttribute('ar
 /* Chrome glass: clear, frosted enough that its own text always reads (checked >= 4.5:1 over light and dark pages).
    slack: the picture of the page is taken 320 px taller each way, so a scroll reads it from a new place and does
    not picture the page again on every frame; a fling past that room takes one new picture, and one more when it settles. */
-var BAR={material:'clear',tint:.74,blur:9,swell:false,pull:false,slack:{y:320,fixedWidth:true},
+var BAR={material:'clear',tint:.8,blur:10,swell:false,pull:false,slack:{y:320,fixedWidth:true},
   optics:{saturation:1.7,outlineColor:'#000000',outlineAlpha:.07,outlineWidth:.85,rim:.8,mirror:.3,inner:.6,reflection:.5,caustic:.4,shadow:.55,
-    dark:{tint:.7,tintColor:'#121418',outlineColor:'#ffffff',outlineAlpha:.08}}};
+    dark:{tint:.8,tintColor:'#101216',outlineColor:'#ffffff',outlineAlpha:.08}}};
 /* the search field: GlassInput's field material (OPTICS in glass-input.tsx), with the droplet clear button */
 var FIELD={material:'clear',tint:.62,blur:4,swell:false,pull:false,droplet:'merged',
   optics:{outlineColor:'#000000',outlineAlpha:.13,outlineWidth:.85,inner:.25,reflection:.25,caustic:.25,rim:.75,mirror:.25,saturation:2,shadow:1.74,shadowSoftness:4.17,shadowOffset:1.82,shadowFlush:true,
     dark:{tint:.6,tintColor:'#121418',outlineColor:'#ffffff',outlineAlpha:.12}}};
 function mountLayer(key,host,o){if(!host||G.views[key])return G.views[key];host.setAttribute('data-glass-host','');
   var h=LG.mountGlassLayer(canvasIn(host,true),o);h.host=host;G.views[key]=h;return h;}
-function unmount(key){var h=G.views[key];if(!h)return;try{h.destroy();}catch(e){}var c=h.lensCanvas||h.host&&h.host.querySelector(':scope>canvas.lg-cv');
-  if(h.host){h.host.querySelectorAll(':scope>canvas.lg-cv').forEach(function(x){x.remove();});h.host.removeAttribute('data-glass-host');}delete G.views[key];}
+function unmount(key){var h=G.views[key];if(!h)return;try{h.destroy();}catch(e){}  if(h.host){h.host.querySelectorAll(':scope>canvas.lg-cv').forEach(function(x){x.remove();});h.host.removeAttribute('data-glass-host');}delete G.views[key];}
 /* ---- tab bar: glass bar + the travelling lens (GlassLens). Mobile layout only: on wide screens the tabs sit in the top bar. ---- */
 function hlMove(tb){var act=tb.querySelector('a[aria-current=page]');
   tb.querySelectorAll('[data-glass-highlight]').forEach(function(s){if(s.parentNode!==act)s.remove();});
@@ -80,8 +79,11 @@ function chrome(){if(!E)return;cssOnce();
   setMode('webgl');H.classList.add('lgw');
   /* the theme changes the glass's tint and what lies behind: read colours again */
   new MutationObserver(function(){for(var k in G.views)try{G.views[k].poke();}catch(e){}}).observe(H,{attributes:true,attributeFilter:['data-theme']});
-  /* back to CSS glass for the rest of the visit when the GPU context goes (each view's lost() already dropped data-glass-ready) */
-  addEventListener('lg:lost',function(){});}
+  /* the GPU context is gone: each view's lost() has dropped data-glass-ready, so the CSS glass shows again.
+     Back to the CSS look for the rest of the visit: the old tab blob returns, the search field keeps its plain button. */
+  var tp=D.getElementById('tp'),was=false;
+  new MutationObserver(function(){var r=tp.hasAttribute('data-glass-ready');
+    if(was&&!r&&G.mode==='webgl'){setMode('css');H.classList.remove('lgw');unmountTabs();unmount('search');}was=was||r;}).observe(tp,{attributes:true,attributeFilter:['data-glass-ready']});}
 function watchApp(){var app=D.getElementById('app');if(!app)return;var t=0;
   function run(){t=0;if(G.mode==='webgl')mountSearch();rolls(app);}
   new MutationObserver(function(){if(!t)t=requestAnimationFrame(run);}).observe(app,{childList:true});run();}
@@ -91,5 +93,5 @@ function boot(){if(!window.LiquidGlass){setMode(G.mode==='pending'?'css':G.mode)
   RT.addEventListener('change',function(){location.reload();});}
 function load(){var s=D.createElement('script');s.src='/lg-engine.js';s.async=true;s.onload=boot;s.onerror=function(){if(G.mode==='pending')setMode('css');};D.head.appendChild(s);}
 function later(){(window.requestIdleCallback||function(f){setTimeout(f,60);})(load,{timeout:900});}
-if(D.readyState==='complete')later();else addEventListener('load',later,{once:true});
+if(off){}else if(D.readyState==='complete')later();else addEventListener('load',later,{once:true});
 })();
