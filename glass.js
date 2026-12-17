@@ -71,12 +71,44 @@ function rolls(root){if(!LG||!LG.rollTo)return;var els=(root||D).querySelectorAl
     var from=last[k]!=null?last[k]:t.replace(/\d/g,'0');last[k]=t;el.dataset.roll=k;el.textContent='';
     var sr=D.createElement('span');sr.className='sr';sr.textContent=t;el.appendChild(sr);
     try{LG.rollTo(el,t,numOf(t),true,from);G.rolls++;}catch(e){el.textContent=t;}});}
+/* ---- holding still: the glass never works while the page scrolls or the lead slider glides ----
+   A scroll does not change the glass, only what lies behind it. Taking a new picture of the page on the frames of a
+   fling (or drawing the bars while the slider springs) took main-thread time from the scroll and the glide. So the
+   engine's frame loop is parked (engine.hold) while the page scrolls, while a finger is on the page, while the slider
+   moves, and while the page is hidden: the bars keep the frame they last drew. Once the scroll has ended (scrollend) it is let go when the main
+   thread is next free, and draws once, taking one picture of where the page came to rest. Idle, the engine sleeps
+   by itself (it runs only while something on the glass moves). */
+var HS={scroll:false,slide:false,touch:false,hidden:D.hidden},relT=0,scrT=0;G.held=false;G.holds=0;
+var ric=window.requestIdleCallback||function(f){return setTimeout(f,50);},cic=window.cancelIdleCallback||clearTimeout;
+function holdSync(){if(!E||!E.hold)return;var on=HS.scroll||HS.slide||HS.touch||HS.hidden;
+  if(on){if(relT){cic(relT);relT=0;}if(!G.held){G.held=true;G.holds++;E.hold(true);}return;}
+  if(G.held&&!relT)relT=ric(function(){relT=0;if(HS.scroll||HS.slide||HS.touch||HS.hidden)return;G.held=false;E.hold(false);},{timeout:180});}
+function watchHold(){
+  var hasEnd='onscrollend' in window;
+  function scrolled(){if(!HS.scroll){HS.scroll=true;holdSync();}
+    /* no scrollend (older WebViews): the scroll has ended once none has come for 150 ms */
+    if(!hasEnd){clearTimeout(scrT);scrT=setTimeout(ended,150);}}
+  function ended(){if(HS.scroll){HS.scroll=false;holdSync();}}
+  addEventListener('scroll',scrolled,{passive:true});if(hasEnd)addEventListener('scrollend',ended,{passive:true});
+  D.addEventListener('visibilitychange',function(){HS.hidden=D.hidden;holdSync();});
+  /* a finger on the page (not on the glass): it is about to scroll or tap a story, so the rims do not light up toward
+     it. Lighting them drew the bars and pictured the page again at the very start of a swipe, which cost the swipe
+     its fling. Presses on the bars, tabs and search field still light and press their glass. */
+  addEventListener('pointerdown',function(e){if(e.pointerType==='mouse')return;var t=e.target;
+    if(t&&t.closest&&t.closest('[data-glass-host]'))return;HS.touch=true;holdSync();},{passive:true,capture:true});
+  function lift(){if(HS.touch){HS.touch=false;holdSync();}}
+  /* (not on pointercancel: that comes as the page starts to pan, with the finger still down) */
+  addEventListener('pointerup',lift,{passive:true,capture:true});addEventListener('touchend',lift,{passive:true,capture:true});addEventListener('touchcancel',lift,{passive:true,capture:true});
+  var app=D.getElementById('app');
+  if(app)new MutationObserver(function(){var m=!!app.querySelector('.pslider[data-moving=true],.pslider[data-dragging=true]');
+    if(m!==HS.slide){HS.slide=m;holdSync();}}).observe(app,{subtree:true,attributes:true,attributeFilter:['data-moving','data-dragging']});
+  holdSync();}
 /* ---- start ---- */
 function chrome(){if(!E)return;cssOnce();
   mountLayer('top',D.getElementById('tp'),BAR);
   if(MOB.matches)mountTabs();
   MOB.addEventListener('change',function(){if(MOB.matches)mountTabs();else unmountTabs();});
-  setMode('webgl');H.classList.add('lgw');
+  setMode('webgl');H.classList.add('lgw');watchHold();
   /* the theme changes the glass's tint and what lies behind: read colours again */
   new MutationObserver(function(){for(var k in G.views)try{G.views[k].poke();}catch(e){}}).observe(H,{attributes:true,attributeFilter:['data-theme']});
   /* the GPU context is gone: each view's lost() has dropped data-glass-ready, so the CSS glass shows again.
@@ -92,6 +124,10 @@ function boot(){if(!window.LiquidGlass){setMode(G.mode==='pending'?'css':G.mode)
   watchApp();
   RT.addEventListener('change',function(){location.reload();});}
 function load(){var s=D.createElement('script');s.src='/lg-engine.js';s.async=true;s.onload=boot;s.onerror=function(){if(G.mode==='pending')setMode('css');};D.head.appendChild(s);}
-function later(){(window.requestIdleCallback||function(f){setTimeout(f,60);})(load,{timeout:900});}
+/* The engine's first frames compile its shaders and picture the page: started only once the page has been left alone
+   for a moment (no touch, scroll, key or slider glide for 700 ms), so that work never lands on a gesture. */
+var lastIn=0;['pointerdown','touchstart','wheel','keydown','scroll'].forEach(function(t){addEventListener(t,function(){lastIn=performance.now();},{passive:true,capture:true});});
+function quiet(){return performance.now()-lastIn>700&&!D.querySelector('.pslider[data-moving=true],.pslider[data-dragging=true]');}
+function later(){(window.requestIdleCallback||function(f){setTimeout(f,60);})(function go(){if(quiet())load();else setTimeout(function(){(window.requestIdleCallback||setTimeout)(go,{timeout:900});},250);},{timeout:900});}
 if(off){}else if(D.readyState==='complete')later();else addEventListener('load',later,{once:true});
 })();
