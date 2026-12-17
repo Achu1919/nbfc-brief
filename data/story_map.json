@@ -1168,6 +1168,22 @@
    "regulators": [
     "rbi"
    ]
+  },
+  "gold-loan-brokerage-views-2026-12": {
+   "title": "Brokerage views on gold-loan lenders",
+   "regulators": []
+  },
+  "sebi-egr-vaulting-2026-12": {
+   "title": "SEBI Electronic Gold Receipts and bullion vaulting",
+   "regulators": [
+    "sebi"
+   ]
+  },
+  "tbill-auction-yields-2026-12": {
+   "title": "Treasury bill auction yields",
+   "regulators": [
+    "rbi"
+   ]
   }
  },
  "2026-10-23-rules-35": {
