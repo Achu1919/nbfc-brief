@@ -174,7 +174,7 @@ Stories are not separate objects in the reports (the app parses them from Markdo
 **Vocabulary**
 
 - regulators: `rbi`, `sebi`, `ibbi`, `mca`, `nhb`, `irdai`, `govt`
-- topics: `gold-loan`, `ncd`, `rating`, `results`, `circular`, `funding`, `rates`, `gold-price`, `markets`, `asset-quality`, `microfinance`, `digital-lending`, `ipo`, `m-and-a`, `enforcement`, `macro`, `housing-finance`, `vehicle-finance`, `policy`
+- topics: `gold-loan`, `ncd`, `rating`, `results`, `circular`, `funding`, `rates`, `gold-price`, `markets`, `asset-quality`, `microfinance`, `digital-lending`, `ipo`, `m-and-a`, `enforcement`, `macro`, `housing-finance`, `vehicle-finance`, `policy`, `ai-tech`
 - companies: `muthoot-fincorp`, `muthoot-finance`, `muthoot-microfin`, `manappuram`, `bajaj-finance`, `bajaj-housing-finance`, `shriram-finance`, `iifl-finance`, `lic-housing-finance`, `cholamandalam`, `poonawalla-fincorp`, `l-and-t-finance`, `hdb-financial`, `tata-capital`, `aditya-birla-capital`, `piramal-finance`, `mahindra-finance`, `pnb-housing-finance`, `equitas-sfb`, `navi-finserv`, `sbi`, `hdfc-bank`, `icici-bank`, `axis-bank`, `kotak-mahindra-bank`. The list can grow; read display names from `tag_labels`.
 - **`muthoot-finance` (listed peer) and `muthoot-fincorp` (Muthoot Fincorp Ltd) are separate slugs and never merged.**
 
@@ -184,6 +184,7 @@ Stories are not separate objects in the reports (the app parses them from Markdo
 - "Possible impact on Muthoot Fincorp" / "why it matters" lines are not used for matching, so a story is tagged by what it is about, not by its impact note.
 - Companies and topics named in the section heading apply to every item in it (e.g. "Muthoot Fincorp in the market" → `muthoot-fincorp`, "Credit Rating Actions" → `rating`).
 - Items under "New Regulatory Updates" that name a regulator also get `circular`.
+- `ai-tech` (**AI & tech**, from 17 Dec 2026): added by keyword phrases only, never by a bare "AI". Case-insensitive phrases: "artificial intelligence", "generative AI", "GenAI", "machine learning", "deep learning", "large language model(s)", "agentic AI", "quantum technology / computing / secure / readiness", "Q-SAFE", "technology governance", "cybersecurity". Case-sensitive phrases ("AI" must be capitals): "RAAI", "LLM(s)", "AI-driven / AI-based / AI-powered / AI-led / AI-enabled / AI-generated", "AI model(s) / tool(s) / governance / strategy / guidance / agent(s) / adoption / risk(s) / system(s) / use", "adoption / use / deployment of AI", "third-party AI", "responsible AI", "AI in/for (the) P&L / finance / lending / credit / banking / NBFCs". So "Annex AI" (a roman-numeral annex), "AIF", "AIFI", "AIR" and "said" never tag. An explicit `<!-- tags: topics=... -->` comment replaces the derived topics as for every other tag, so `topics=ai-tech` adds it and a list without `ai-tech` removes it. `ai-tech` does not change a card's `category`; the app picks the AI & tech chip from the tag.
 - Failure-safe: if tagging fails for a day, that day is exported without tag fields and publishing continues.
 
 **Override.** Put an HTML comment on its own line inside the story (right under its first line is clearest):
@@ -357,7 +358,7 @@ These notes describe how the app reads the fields above. They add no fields and 
 
 These notes describe how the app reads data that already exists. They add no fields and change no existing format. `publish.py` and the exporter need no change.
 
-- Topics (`hubs.js`, loaded on first visit to `#/topics`): hubs are Regulation, Muthoot Fincorp, Peers, Gold, Markets, Results, Ratings, Deals, Asset quality. Routes: `#/topics`, `#/topic/<slug>`, `#/peer/<slug>`. Each hub is a filter over the search index (see "Search" above), so it uses only this site's own `data/` files.
+- Topics (`hubs.js`, loaded on first visit to `#/topics`): hubs are Regulation, Muthoot Fincorp, Peers, Gold, Markets, AI & tech, Results, Ratings, Deals, Asset quality. Routes: `#/topics`, `#/topic/<slug>`, `#/peer/<slug>`. Each hub is a filter over the search index (see "Search" above), so it uses only this site's own `data/` files.
 - Hub membership uses `story_tags[]` (topics, companies, regulators) and the report section. Regulation takes circulars, `reg_calendar[]` items and the units of the rules report; a regulator tag alone does not put a news story in Regulation (it still lights the Archive dot for that day).
 - Item titles drop the brief's list numbering ("1. ") and a leading `[CIRCULAR]` / `[DRAFT]` / `[CONTEXT]` label; the label is shown as the kind, and `[DRAFT]` sets the status to draft.
 - Latest circulars (Today strip and Regulation hub): `latest.json` → `latest_circulars[]` and `deadlines[]` when present; otherwise derived from the last 10 days of `rules[]` / rules-report items that carry a `[CIRCULAR]`-style label, a regulator reference number or a `reg` object. Sub-headings and one-word table rows of the rules report are not shown as circulars. Empty fields are hidden.
@@ -365,6 +366,12 @@ These notes describe how the app reads data that already exists. They add no fie
 - Muthoot Fincorp hub: `latest.json` → `mfl_ncd` when present, labelled "Status only; not an offer or a recommendation"; otherwise the latest `mfl_market[]` NCD items.
 - Archive: the topic picker dims days without that topic (from the day's `tags`, refined by the search index once it is built).
 - The search index version is 6 (it rebuilds once after this update).
+
+### AI & tech hub (app only; 17 Dec 2026)
+
+- Route `#/topic/ai-tech`. It lists every indexed item whose `topics` include `ai-tech` or `digital-lending`, newest first, with the plain "Latest" feed (no company list, like Markets). Dated deadline/calendar rows are left out, because the same deadline repeats in every edition; the rule itself is listed as a circular.
+- A card whose `tags.topics` include `ai-tech` shows the "AI & tech" chip and the AI & tech slider art (Today cards, lead slider, More stories and hub feed cards), unless it is a Muthoot Fincorp card. Cards tagged only `digital-lending` keep their usual chip.
+- Until editions carry `ai-tech` tags (they appear after the next publish with the updated exporter), the hub shows the digital-lending items already in the data, or "Nothing filed under this topic yet."
 
 ### Lead stories slider (app only; no data change)
 

@@ -552,12 +552,13 @@ html.tfade body,html.tfade .g,html.tfade .lg,html.tfade .pill{transition:backgro
 .gx-none{font-size:var(--t-13);color:var(--text-3);margin:4px 0}
 /* ---------------- topics: hub accents, Today story cards, latest circulars, Topics / hub / peer pages ---------------- */
 /* one restrained accent per hub; text sits on a ~12% tint of it */
-:root{--h-regulation:#3b5b8c;--h-muthoot-fincorp:#a33a3a;--h-peers:#505a68;--h-gold:#755709;--h-markets:#22656a;--h-results:#35633f;--h-ratings:#6a5891;--h-deals:#864c1f;--h-asset-quality:#8a4f6a}
-:root[data-theme=dark]{--h-regulation:#8fb0e0;--h-muthoot-fincorp:#f08f8f;--h-peers:#aab4c2;--h-gold:#e2c26a;--h-markets:#7cc6c9;--h-results:#8cc79a;--h-ratings:#b9a8e0;--h-deals:#e3a97a;--h-asset-quality:#d99ab6}
+:root{--h-regulation:#3b5b8c;--h-muthoot-fincorp:#a33a3a;--h-peers:#505a68;--h-gold:#755709;--h-markets:#22656a;--h-results:#35633f;--h-ratings:#6a5891;--h-deals:#864c1f;--h-asset-quality:#8a4f6a;--h-ai-tech:#4b4fa8}
+:root[data-theme=dark]{--h-regulation:#8fb0e0;--h-muthoot-fincorp:#f08f8f;--h-peers:#aab4c2;--h-gold:#e2c26a;--h-markets:#7cc6c9;--h-results:#8cc79a;--h-ratings:#b9a8e0;--h-deals:#e3a97a;--h-asset-quality:#d99ab6;--h-ai-tech:#a9adf5}
 [data-hub]{--hub:var(--text-2)}
 [data-hub=regulation]{--hub:var(--h-regulation)}[data-hub=muthoot-fincorp]{--hub:var(--h-muthoot-fincorp)}[data-hub=peers]{--hub:var(--h-peers)}[data-hub=gold]{--hub:var(--h-gold)}
 [data-hub=markets]{--hub:var(--h-markets)}[data-hub=results]{--hub:var(--h-results)}[data-hub=ratings]{--hub:var(--h-ratings)}[data-hub=deals]{--hub:var(--h-deals)}
 [data-hub=asset-quality]{--hub:var(--h-asset-quality)}
+[data-hub=ai-tech]{--hub:var(--h-ai-tech)}
 .hic{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
 /* five tabs: one-line labels, smaller icons; fits 360px */
 .tabbar{width:min(460px,calc(100vw - 20px))}

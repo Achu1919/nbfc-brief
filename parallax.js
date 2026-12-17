@@ -8,7 +8,7 @@
 var MOUSE_DRAG=2,TOUCH_DRAG=1.5,DRAG_THRESHOLD=10,SETTLE_MS=200,LEAD=2,COPIES=6,PARALLAX=.2,ZOOM=1.3,RATIO=2,SPR_W=2*Math.PI/.40,SPR_Z=.86,MAX_DT=.05;
 /* ---- artwork: 800x400 abstract scenes, one per topic; palettes are fixed so shared gradient ids stay valid ---- */
 var PAL={gold:['#F3C969','#9A6417'],markets:['#7FA0EE','#2F4FA3'],regulation:['#A29BEA','#4A3F9E'],'muthoot-fincorp':['#58D1B0','#17705C'],
-  peers:['#F08FA8','#9A3556'],results:['#8BD0F2','#276C93'],ratings:['#F3C969','#9A6417'],deals:['#58D1B0','#17705C'],'asset-quality':['#F59A6B','#9E3F1D'],desk:['#8EA6E0','#253F84'],_:['#9AA6C4','#3B4668']};
+  peers:['#F08FA8','#9A3556'],results:['#8BD0F2','#276C93'],ratings:['#F3C969','#9A6417'],deals:['#58D1B0','#17705C'],'asset-quality':['#F59A6B','#9E3F1D'],desk:['#8EA6E0','#253F84'],'ai-tech':['#A9ADF5','#3E3F9E'],_:['#9AA6C4','#3B4668']};
 function pal(c){return PAL[c]||PAL._;}
 function defs(){var o='<svg class="ps-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>';
   Object.keys(PAL).forEach(function(k){var p=PAL[k];
@@ -37,6 +37,12 @@ function art(k){var p=pal(k),K=PAL[k]?k:'_',s='<svg viewBox="0 0 800 400" width=
     N.forEach(function(n,j){s+='<circle cx="'+n[0]+'" cy="'+n[1]+'" r="'+n[2]+'" fill="url(#psf-peers)" opacity="'+(.95-j*.06)+'"/><circle cx="'+n[0]+'" cy="'+n[1]+'" r="'+(n[2]+10)+'" fill="none" stroke="'+a+'" stroke-opacity=".35"/>';});}
   else if(k==='ratings'){ s+='<path d="M400 60l50 106 116 14-86 80 24 114-104-58-104 58 24-114-86-80 116-14z" fill="url(#psf-ratings)" opacity=".9"/><circle cx="400" cy="210" r="170" fill="none" stroke="'+a+'" stroke-opacity=".3" stroke-width="3"/>'; }
   else if(k==='asset-quality'){ s+='<path d="M400 70 600 330H200z" fill="none" stroke="'+a+'" stroke-width="5" stroke-linejoin="round" opacity=".9"/><path d="M400 130 535 310H265z" fill="'+a+'" opacity=".2"/><rect x="390" y="170" width="20" height="90" rx="10" fill="'+a+'"/><circle cx="400" cy="290" r="12" fill="'+a+'"/>'; }
+  else if(k==='ai-tech'){ /* processor chip with circuit traces and nodes */
+    var T=[[300,118,300,60],[400,118,400,44],[500,118,500,60],[300,282,300,344],[400,282,400,356],[500,282,500,344],[268,160,150,160],[268,240,150,240],[532,160,650,160],[532,240,650,240]];
+    T.forEach(function(t){s+='<path d="M'+t[0]+' '+t[1]+'L'+t[2]+' '+t[3]+'" stroke="'+a+'" stroke-width="4" stroke-linecap="round" opacity=".6"/><circle cx="'+t[2]+'" cy="'+t[3]+'" r="9" fill="'+a+'" opacity=".85"/>';});
+    s+='<path d="M150 160 90 100M650 240l60 60" stroke="'+a+'" stroke-width="4" stroke-linecap="round" opacity=".4"/><circle cx="90" cy="100" r="7" fill="'+a+'" opacity=".6"/><circle cx="710" cy="300" r="7" fill="'+a+'" opacity=".6"/>';
+    s+='<rect x="268" y="118" width="264" height="164" rx="26" fill="url(#psf-ai-tech)" opacity=".92"/><rect x="330" y="160" width="140" height="80" rx="12" fill="#0F1218" fill-opacity=".45"/>';
+    s+='<path d="M356 200h22l14-26 18 52 14-26h22" fill="none" stroke="#EEF0FF" stroke-opacity=".85" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>';}
   else if(k==='desk'){ /* stacked pages and a trail to the desk */
     s+='<rect x="250" y="86" width="270" height="196" rx="16" fill="'+a+'" opacity=".22" transform="rotate(-8 385 184)"/>'+
        '<rect x="270" y="98" width="270" height="196" rx="16" fill="url(#psf-desk)" opacity=".96"/>';

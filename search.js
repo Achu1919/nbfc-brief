@@ -17,7 +17,7 @@ var ALIAS={ncd:['ncd','ncds','debenture','debentures'],ncds:['ncd','ncds','deben
 /* ---------- tags ---------- */
 var ACR={rbi:'RBI',sebi:'SEBI',ibbi:'IBBI',mca:'MCA',nhb:'NHB',irdai:'IRDAI',ncd:'NCD',ipo:'IPO','m-and-a':'M&A',iifl:'IIFL',govt:'Govt',lic:'LIC',hdb:'HDB',sbfc:'SBFC',mfi:'MFI',npa:'NPA',l:'L',t:'T'};
 var NAMES={rating:'Ratings',circular:'Circulars','gold-loan':'Gold loan','gold-price':'Gold price','asset-quality':'Asset quality','digital-lending':'Digital lending',
-  'housing-finance':'Housing finance','vehicle-finance':'Vehicle finance','m-and-a':'M&A','iifl-finance':'IIFL Finance','l-and-t-finance':'L&T Finance','m-and-m-finance':'M&M Finance'};
+  'housing-finance':'Housing finance','ai-tech':'AI & tech','vehicle-finance':'Vehicle finance','m-and-a':'M&A','iifl-finance':'IIFL Finance','l-and-t-finance':'L&T Finance','m-and-m-finance':'M&M Finance'};
 var LABELS={};
 function label(g,s){if(g==='thread')return 'In a story thread';if(g==='stage'&&LCN[s])return LCN[s];var L=LABELS[g]||{};if(L[s])return L[s];if(NAMES[s])return NAMES[s];
   return s.split('-').map(function(w){return ACR[w]||(w.charAt(0).toUpperCase()+w.slice(1));}).join(' ').replace(/ And /g,' & ');}
@@ -99,6 +99,7 @@ function docsOf(day){var out=[],id=day.id,match=matcher(day);
       hit=push(out,{d:id,k:k,s:(DESK[rk]||'News')+' · '+(c.section||''),t:NB.stripMd(c.title),b:NB.stripMd([c.summary,c.impact].filter(Boolean).join(' ')),src:src,h:NB.readHref?NB.readHref(id,c.report,c.title,c.section):'#/'+id+'/read/'+rk+'?hl='+hlOf(c.title)},tg);}
     else if(tg){hit.tg=tg;hit.ht=0;}
     if(c.category)hit.c=c.category;else if(NB.catOf)hit.c=NB.catOf(hit.tg,hit.k,hit.s,null);
+    if(hit.c!=='muthoot-fincorp'&&hit.tg&&(hit.tg.topics||[]).indexOf('ai-tech')>=0)hit.c='ai-tech'; /* AI & tech chip on hub feed cards */
     if(c.summary)hit.sm=String(c.summary).slice(0,300);if(c.impact)hit.imp=String(c.impact).slice(0,300);if(src&&!hit.src)hit.src=src;
     if(c.reg&&typeof c.reg==='object')hit.reg=c.reg;
     /* v7: thread id, lifecycle stage, source names ("BSE" finds cards citing BSE), the weekly section's threads, and the card link */
