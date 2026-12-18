@@ -814,14 +814,16 @@ var HUBS=[
   {s:'peers',n:'Peers',d:'Listed gold-loan and NBFC peers',ic:'M7.2 9.2a2.6 2.6 0 1 0 0-5.2 2.6 2.6 0 0 0 0 5.2zM2.6 16.2c.6-2.7 2.3-4.1 4.6-4.1s4 1.4 4.6 4.1M13.4 9.1a2.3 2.3 0 1 0 0-4.6M14.2 12.2c1.7.3 2.8 1.6 3.3 4'},
   {s:'gold',n:'Gold',d:'IBJA, spot and AGLOC rates, and gold-loan news',ic:'M2.8 15.5h14.4l-2.6-5.6H5.4zM6.6 9.9l1.6-4.4h3.6l1.6 4.4'},
   {s:'markets',n:'Markets',d:'Indices, rates, flows and macro',ic:'M3 16.5h14M4 13l3.6-3.8 3 2.8L16 6.2M12.6 6.2H16v3.4'},
+  {s:'ai-tech',n:'AI & tech',d:'Artificial intelligence, technology and digital lending',ic:'M7 7h6v6H7zM8.8 4.2v2.8M11.2 4.2v2.8M8.8 13v2.8M11.2 13v2.8M4.2 8.8H7M4.2 11.2H7M13 8.8h2.8M13 11.2h2.8'},
   {s:'results',n:'Results',d:'Quarterly results and performance',ic:'M4.5 16.5V11M8.5 16.5V7M12.5 16.5v-6M16.5 16.5V4.5'},
   {s:'ratings',n:'Ratings',d:'Credit rating actions',ic:'M10 3.2l2 4.2 4.6.6-3.3 3.2.8 4.6L10 13.6l-4.1 2.2.8-4.6L3.4 8l4.6-.6z'},
   {s:'deals',n:'Deals',d:'Funding, NCDs, IPOs and M&A',ic:'M4 7.2h11.5l-3-3M16 12.8H4.5l3 3'},
-  {s:'asset-quality',n:'Asset quality',d:'NPAs, stress and collections',ic:'M10 3.4 2.6 16.4h14.8zM10 8.4v3.8M10 14.3v.1'}];
+  {s:'asset-quality',n:'Asset quality',d:'NPAs, stress and collections',ic:'M10 3.4 2.6 16.4h14.8zM10 8.4v3.8M10 14.3v.1'},
+];
 var HUB={};HUBS.forEach(function(h){HUB[h.s]=h;});
 var MFLCO={'muthoot-fincorp':1,'muthoot-microfin':1};
 var HQ={regulation:{rg:1,tp:['circular','policy','enforcement']},gold:{tp:['gold-loan','gold-price']},markets:{tp:['markets','rates','macro']},
-  results:{tp:['results']},ratings:{tp:['rating']},deals:{tp:['funding','m-and-a','ipo','ncd']},'asset-quality':{tp:['asset-quality']}};
+  results:{tp:['results']},ratings:{tp:['rating']},deals:{tp:['funding','m-and-a','ipo','ncd']},'asset-quality':{tp:['asset-quality']},'ai-tech':{tp:['ai-tech','digital-lending']}};
 var SECCAT=[[/results?\b|earnings|financial performance/i,'results'],[/rating/i,'ratings'],[/deals|m&a|merger|fund.?raising|capital raising/i,'deals'],
   [/npa|asset quality|stress/i,'asset-quality'],[/gold/i,'gold'],[/rbi|regulat|circular|sebi|ibbi|deadline|policy|compliance/i,'regulation'],[/market|stock|macro|flows|week in numbers/i,'markets']];
 function tg0(t){t=t||{};return {companies:t.companies||[],regulators:t.regulators||[],topics:t.topics||[]};}
@@ -836,11 +838,14 @@ function hubHas(slug,t,k,s,cat){if(cat&&cat===slug)return true;t=tg0(t);
   if(q.rg&&!k&&t.regulators.some(function(r){return r!=='govt';}))return true;
   return q.tp.some(function(x){return t.topics.indexOf(x)>=0;});}
 /* one hub per item, for its chip */
-function catOf(t,k,s,c){if(c&&HUB[c])return c;var sec=String(s||'').split(' \u00b7 ').pop();
+function catOf(t,k,s,c){/* AI & tech: a story tagged ai-tech shows that chip and art, whatever section it was filed under
+  (except Muthoot Fincorp's own items). digital-lending alone keeps the card's usual chip; it still joins the AI & tech hub. */
+  if(c!=='muthoot-fincorp'&&tg0(t).topics.indexOf('ai-tech')>=0)return 'ai-tech';
+  if(c&&HUB[c])return c;var sec=String(s||'').split(' \u00b7 ').pop();
   if(k==='Circular'||k==='Calendar'||/^Rules\b/.test(String(s||'')))return 'regulation';if(k==='Gold')return 'gold';if(k==='MFL')return 'muthoot-fincorp';
   t=tg0(t);if(t.companies.some(function(c){return MFLCO[c];}))return 'muthoot-fincorp';
   for(var i=0;i<SECCAT.length;i++)if(SECCAT[i][0].test(sec)&&HUB[SECCAT[i][1]])return SECCAT[i][1];
-  var o=['results','ratings','deals','asset-quality','gold','regulation','peers','markets'];
+  var o=['results','ratings','deals','asset-quality','gold','regulation','peers','markets','ai-tech'];
   for(var j=0;j<o.length;j++)if(hubHas(o[j],t,k,s))return o[j];return null;}
 function hubIcon(slug,sz){var h=HUB[slug];return h?'<svg class="hic" width="'+(sz||18)+'" height="'+(sz||18)+'" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="'+h.ic+'"/></svg>':'';}
 function hubChip(slug){var h=HUB[slug];if(!h)return '';return '<a class="hchip press" href="#/topic/'+slug+'" data-hub="'+slug+'">'+hubIcon(slug,13)+'<span>'+esc(h.n)+'</span></a>';}

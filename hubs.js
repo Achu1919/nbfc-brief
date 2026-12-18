@@ -25,7 +25,7 @@ var C={gen:null,by:{}};
 function secOnly(d){var s=String(d.s||'');return (d.k==='News'||d.k==='Rules')&&s.slice(s.lastIndexOf(' \u00b7 ')+3)===d.t;}
 function hubDocs(slug){var X=ix();if(!X)return [];if(C.gen!==X.gen+'|'+X.docs.length){C={gen:X.gen+'|'+X.docs.length,by:{}};}
   if(C.by[slug])return C.by[slug];var seen={},out=[];
-  X.docs.forEach(function(d,i){if(secOnly(d)&&d.k!=='Weekly')return;if(junk(d))return;if(slug==='regulation'&&!regKeep(d))return;if(!NB.hubHas(slug,d.tg,d.k,d.s,d.c))return;
+  X.docs.forEach(function(d,i){if(secOnly(d)&&d.k!=='Weekly')return;if(junk(d))return;if(slug==='regulation'&&!regKeep(d))return;if(slug==='ai-tech'&&d.k==='Calendar')return; /* dated deadlines stay in Regulation; the AI/digital rule itself is listed as a circular */if(!NB.hubHas(slug,d.tg,d.k,d.s,d.c))return;
     if(slug==='peers'&&d.k==='Weekly'&&!(d.tg.companies||[]).some(function(c){return !MFLCO[c];}))return;
     var f=d.k+'|'+(d._t||NB.flatT(d.t)).slice(0,48);if(seen[f])return;seen[f]=1;out.push({d:d,i:i});});
   out.sort(function(a,b){return a.d.d<b.d.d?1:a.d.d>b.d.d?-1:a.i-b.i;});
