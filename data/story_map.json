@@ -1204,6 +1204,46 @@
     "ai-nbfc-underwriting-2026-12": {
       "title": "AI in NBFC underwriting and servicing",
       "regulators": []
+    },
+    "gold-loan-collections-auctions-2026-12": {
+      "title": "Gold-loan collections and jewellery auctions",
+      "regulators": []
+    },
+    "rbi-mpc-minutes-dec-2026": {
+      "title": "RBI MPC December 2026 rate hike and minutes",
+      "regulators": [
+        "rbi"
+      ]
+    },
+    "maharashtra-gold-loan-stamp-duty-2026-12": {
+      "title": "Maharashtra gold-loan NBFC stamp-duty inquiry",
+      "regulators": []
+    },
+    "shriram-crisil-fd-2026-12": {
+      "title": "Shriram Finance Crisil rating and FD enhancement",
+      "regulators": []
+    },
+    "macro-rbi-wss-credit-reserves-2026-12": {
+      "title": "Bank credit-deposit gap and RBI forex reserves",
+      "regulators": [
+        "rbi"
+      ]
+    },
+    "macro-sadhan-microfinance-definition-2026-12": {
+      "title": "Statutory definition of microfinance sought by Sa-Dhan",
+      "regulators": [
+        "rbi"
+      ]
+    },
+    "ai-lentra-credit-platform-2026-12": {
+      "title": "Lentra agentic AI lending platform for banks and NBFCs",
+      "regulators": []
+    },
+    "sebi-common-ad-code-obpp-2026-12": {
+      "title": "SEBI Common Advertisement Code for OBPPs",
+      "regulators": [
+        "sebi"
+      ]
     }
   },
   "2026-10-23-rules-35": {
