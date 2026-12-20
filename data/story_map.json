@@ -1244,6 +1244,28 @@
       "regulators": [
         "sebi"
       ]
+    },
+    "rbi-bank-bonds-nbfc-spreads-2026-12": {
+      "title": "RBI bank-bond draft and NBFC borrowing spreads",
+      "regulators": [
+        "rbi"
+      ]
+    },
+    "rbi-nbfc-hfc-penalties-2026": {
+      "title": "RBI monetary penalties on NBFCs and HFCs in 2026",
+      "regulators": [
+        "rbi"
+      ]
+    },
+    "ai-bank-cybersecurity-incidents-2026-12": {
+      "title": "Bank cybersecurity incidents and digital lending risk",
+      "regulators": []
+    },
+    "ai-rbi-digital-fraud-penalties-2026-12": {
+      "title": "RBI penalties on banks over digital fraud protection",
+      "regulators": [
+        "rbi"
+      ]
     }
   },
   "2026-10-23-rules-35": {
