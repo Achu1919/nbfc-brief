@@ -1266,6 +1266,24 @@
       "regulators": [
         "rbi"
       ]
+    },
+    "mca-ind-as-118-fy28-2026-12": {
+      "title": "MCA Ind AS 118 financial statement overhaul for FY28",
+      "regulators": [
+        "mca"
+      ]
+    },
+    "piramal-bii-loan-2026-12": {
+      "title": "BII debt funding for Piramal Finance",
+      "regulators": []
+    },
+    "shriram-sensex-entry-2026-12": {
+      "title": "Shriram Finance Sensex inclusion",
+      "regulators": []
+    },
+    "cgss-fee-cut-2026-12": {
+      "title": "Startup credit guarantee fee cut for eligible lenders",
+      "regulators": []
     }
   },
   "2026-10-23-rules-35": {
