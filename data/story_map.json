@@ -1284,6 +1284,46 @@
     "cgss-fee-cut-2026-12": {
       "title": "Startup credit guarantee fee cut for eligible lenders",
       "regulators": []
+    },
+    "iifl-tax-notice-cash-gold-loans-2026-12": {
+      "title": "IIFL Finance cash gold-loan tax notice",
+      "regulators": [
+        "cbdt"
+      ]
+    },
+    "rbi-gold-loan-margin-calls-2026-12": {
+      "title": "RBI gold-loan margin call monitoring",
+      "regulators": [
+        "rbi"
+      ]
+    },
+    "gold-loan-nbfcs-slow-auctions-2026-12": {
+      "title": "Gold-loan NBFC auctions and collections",
+      "regulators": [
+        "rbi"
+      ]
+    },
+    "rbi-vrr-liquidity-2026-12": {
+      "title": "RBI 28-day VRR liquidity auctions and G-Sec yield moves",
+      "regulators": [
+        "rbi"
+      ]
+    },
+    "bank-vs-nbfc-credit-growth-2026-12": {
+      "title": "Bank credit growth overtakes NBFC credit growth",
+      "regulators": [
+        "rbi"
+      ]
+    },
+    "ai-gold-loan-collections-2026-12": {
+      "title": "AI-generated borrower outreach in gold-loan collections",
+      "regulators": []
+    },
+    "rbi-gsec-secondary-market-directions-2026-12": {
+      "title": "RBI G-Sec secondary market directions",
+      "regulators": [
+        "rbi"
+      ]
     }
   },
   "2026-10-23-rules-35": {
