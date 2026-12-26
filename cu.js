@@ -467,9 +467,14 @@ function threadsChips(){var all=allThreads(),seen={};all.forEach(function(t){if(
   var H=(NB().HUBS||[]).filter(function(h){return seen[h.s];});
   return '<div class="tp-s th-f" role="group" aria-label="Filter threads by topic" data-st><button type="button" class="pill press" data-cuf="" aria-pressed="'+(!TF.f)+'">All</button>'+
     H.map(function(h){return '<button type="button" class="pill press" data-cuf="'+h.s+'" data-hub="'+h.s+'" aria-pressed="'+(TF.f===h.s)+'"><i aria-hidden="true"></i>'+esc(h.n)+' <span class="num">'+seen[h.s]+'</span></button>';}).join('')+'</div>';}
+/* the Threads start date comes from the data: the earliest "opened" date, else the oldest edition */
+function threadsSince(){var ds=[];try{allThreads().forEach(function(x){if(x.opened&&/^\d{4}-\d{2}-\d{2}$/.test(x.opened))ds.push(x.opened);});}catch(e){}
+  var nb=NB();if(!ds.length&&nb.M&&nb.M.days&&nb.M.days.length)ds.push(nb.M.days[nb.M.days.length-1].id);
+  if(!ds.length)return '';ds.sort();var d=ds[0],x=new Date(d+'T00:00:00');
+  return ' since '+x.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][x.getMonth()]+' '+x.getFullYear();}
 function threadsView(){var m=location.hash.match(/[?&]f=([a-z-]+)/);TF.f=m&&hubOf(m[1])?m[1]:'';
   return '<div class="hd hubhd g" data-st="h" data-hub="'+esc(TF.f||'')+'"><a class="hback press" href="#/topics"><span aria-hidden="true">\u2039</span> Topics</a>'+
-    '<div class="hh"><div><p class="greet">Topics</p><h1>Threads</h1></div></div><p class="hsub">Every story followed across editions since 1 Oct 2026. Tap one for its timeline.</p></div>'+
+    '<div class="hh"><div><p class="greet">Topics</p><h1>Threads</h1></div></div><p class="hsub">Every story followed across editions'+threadsSince()+'. Tap one for its timeline.</p></div>'+
     '<div id="thf">'+threadsChips()+'</div><div id="thbody">'+threadsBody()+'</div>'+(NB().foot?NB().foot():'');}
 function mountThreads(root){if(L.stories||!X.storyFile)return;
   loadStories().then(function(){if(!root.isConnected)return;var f=root.querySelector('#thf'),b=root.querySelector('#thbody');if(f)f.innerHTML=threadsChips();if(b)b.innerHTML=threadsBody();});}

@@ -148,9 +148,9 @@ function riseTabbar(){var t=document.getElementById('tabbar');if(!t.animate||RM.
 var CORE=['sensex','nifty','niftyfin','manappuram','muthoot','iifl','shriram','bajaj','usdinr','gold10g','brent'];
 var FULL={sensex:'Sensex',nifty:'Nifty 50',niftyfin:'Nifty Financial Services',manappuram:'Manappuram Finance',muthoot:'Muthoot Finance',
   iifl:'IIFL Finance',shriram:'Shriram Finance',bajaj:'Bajaj Finance',usdinr:'USD/INR',gold10g:'Gold (₹/10g)',brent:'Brent ($/bbl)',
-  goldspot:'Gold spot ($/oz)',fii:'FII net (₹ cr)',dii:'DII net (₹ cr)'};
+  goldspot:'Gold spot ($/oz)',goldmcx:'MCX gold (₹/10g)',fii:'FII net (₹ cr)',dii:'DII net (₹ cr)'};
 var SHORT={sensex:'Sensex',nifty:'Nifty 50',niftyfin:'Nifty Fin Services',manappuram:'Manappuram',muthoot:'Muthoot Finance',
-  iifl:'IIFL Finance',shriram:'Shriram Finance',bajaj:'Bajaj Finance',usdinr:'USD/INR',gold10g:'MCX Gold /10g',brent:'Brent',
+  iifl:'IIFL Finance',shriram:'Shriram Finance',bajaj:'Bajaj Finance',usdinr:'USD/INR',gold10g:'Gold (₹/10g)',goldmcx:'MCX gold (₹/10g)',brent:'Brent',
   goldspot:'Spot gold',fii:'FII net',dii:'DII net'};
 var GROUP={sensex:'index',nifty:'index',niftyfin:'index',manappuram:'peer',muthoot:'peer',iifl:'peer',shriram:'peer',bajaj:'peer',
   usdinr:'macro',gold10g:'macro',brent:'macro',goldspot:'macro',fii:'flows',dii:'flows'};
@@ -241,7 +241,7 @@ function mergeSeed(seed){
   M.series=out;M.seeded=true;}
 function getDay(id){var d=M.byId[id];if(!d)return Promise.resolve(null);if(!d.stub)return Promise.resolve(d);
   return fetch('/data/'+id+'.json').then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(full){
-    pubDay(full);M.byId[id]=full;M.days[M.days.indexOf(d)]=full;return full;}).catch(function(){return d;});}
+    pubDay(full);M.byId[id]=full;M.days[M.days.indexOf(d)]=full;return full;}).catch(function(){d.loadFailed=true;return d;});}
 
 /* ---------------- helpers ---------------- */
 function $(s,r){return (r||document).querySelector(s);}
@@ -269,6 +269,16 @@ function srcA(s){if(!s||!s.url)return '<span>source not linked in report</span>'
 function itemSrc(it){return it.sources&&it.sources.length?it.sources.map(srcA).join(', '):srcA(it.source);}
 /* a source like "MarketScreener/Reuters" may break after its slash, so a narrow table is not pushed wider than its card (link text only, never the href) */
 function srcBreak(h){return h.replace(/>([^<]*)</g,function(m,t){return '>'+t.replace(/\//g,'/<wbr>')+'<';});}
+/* Gold (₹/10g): the row's own benchmark comes from its basis (or source), never from a fixed label.
+   IBJA and MCX are different instruments, so a trend only joins points on the same benchmark. */
+function goldBench(it){if(!it)return '';var t=String(it.basis||'')+' '+String((it.source&&(it.source.label||it.source.l))||'');
+  if(/\bIBJA\b/i.test(t))return 'IBJA';if(/\bMCX\b/i.test(t))return 'MCX';return '';}
+function goldBenchOn(id){var d=M.byId[id];
+  if(d&&!d.stub){var it=item(d,'gold10g');return it?goldBench(it):'';}
+  if(M.goldBench&&Object.prototype.hasOwnProperty.call(M.goldBench,id))return M.goldBench[id];
+  /* older editions not loaded yet: every gold10g row from 3 Nov 2026 on is IBJA; the earlier rows are MCX */
+  return id>='2026-11-03'?'IBJA':'MCX';}
+function goldUnknown(k,it){return k==='gold10g'&&!!it&&!goldBench(it);}
 function itemWhen(it,dayId){var p=[it.asof?(it.asof===dayId?'today':dm(it.asof)):'as-of not stated'];if(it.basis)p.push(esc(it.basis));return p.join(' · ');}
 function itemMeta(it,dayId){var p=[];p.push(it.asof?(it.asof===dayId?'today':dm(it.asof)):'as-of not stated');if(it.basis)p.push(esc(it.basis));p.push(it.sources&&it.sources.length?it.sources.map(srcA).join(', '):srcA(it.source));return p.join(' · ');}
 function dirOf(it){if(it.dir==='up'||it.dir==='down')return it.dir==='up'?'up':'dn';
@@ -282,7 +292,9 @@ function wordsOf(r){return r.words||stripMd(r.content||'').split(/\s+/).filter(B
 /* sparkline: inline SVG, gaps where a day had no figure.
    2+ figures: line + end dot; fewer than 4 slots are right-aligned so a short history reads as short, not stretched.
    1 figure: a faint dashed baseline, a quiet dot and "new", so the column never looks broken. */
-function sparkPts(k,uptoId){return (M.series[k]||[]).filter(function(p){return p.d<=uptoId;}).slice(-14);}
+function sparkPts(k,uptoId){var pts=(M.series[k]||[]).filter(function(p){return p.d<=uptoId;}).slice(-14);
+  if(k==='gold10g'){var cur=goldBenchOn(uptoId);pts=pts.map(function(p){return cur&&goldBenchOn(p.d)===cur?p:{d:p.d,v:null};});}
+  return pts;}
 function spark(k,uptoId,w,h,dir){
   var pts=sparkPts(k,uptoId),pad=3;
   while(pts.length&&pts[0].v==null)pts.shift(); /* leading gaps: the trend starts at its first figure */
@@ -306,7 +318,7 @@ function spark(k,uptoId,w,h,dir){
   return '<svg class="spk" '+box+' role="img" aria-label="'+esc(label)+'"><path d="'+path+'" fill="none" stroke="'+col+'" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>'+dots+'<circle cx="'+lp[0].toFixed(1)+'" cy="'+lp[1].toFixed(1)+'" r="2.4" fill="'+col+'"/></svg>';}
 /* column header: "14d" only when a full 14-edition window exists for some row, else "Trend" */
 function trendHead(keys,uptoId){var n=0;keys.forEach(function(k){var p=sparkPts(k,uptoId);while(p.length&&p[0].v==null)p.shift();n=Math.max(n,p.length);});
-  return n>=14?'<span class="sr">Trend, last </span>14d':'Trend';}
+  return n>=14?'<span class="sr">Trend, last </span>14 editions':'Trend';}
 
 /* top stories: structured day.stories[] if the publisher sends them, else parsed from the URGENT block */
 function stories(day){
@@ -379,7 +391,7 @@ var S={day:null,view:'today',key:null};
 function zoned(raw){return /(?:Z|[+\-]\d{2}:\d{2})$/i.test(String(raw||''));}
 function builtIST(){var raw=String(M.generated||'');if(!zoned(raw))return '';var d=new Date(raw);if(isNaN(d))return '';
   return d.toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',hour12:false});}
-function status(day){var p=[];if(live(day)&&builtIST())p.push('Updated '+builtIST()+' IST');p.push(filedN(day)+'/'+dueN(day)+' desks');return p.join(' \u00b7 ');}
+function status(day){var p=[];if(live(day)&&builtIST())p.push('Built '+builtIST()+' IST','desk time 7:00 AM IST');p.push(filedN(day)+'/'+dueN(day)+' desks');return p.join(' \u00b7 ');}
 function header(day,title,o){o=o||{};
   return '<div class="hd'+(o.tools?' tools':'')+'" data-st="h">'+(o.eyebrow?'<p class="greet">'+esc(o.eyebrow)+'</p>':'')+(o.tools||'')+'<h1>'+esc(title)+'</h1>'+(o.sub?'<p class="hsub">'+o.sub+'</p>':'')+'</div>';}
 function pct(c){var m=String(c||'').match(/\(\s*([+\-\u2212\u2013]?\d[\d.,]*\s*%)\s*\)/);return m?m[1].replace(/\s+/g,''):String(c||'');}
@@ -389,10 +401,18 @@ var ARW={up:'\u25b2',dn:'\u25bc'};
 var TICK=['nifty','sensex','niftyfin','gold10g','goldspot','usdinr','brent','muthoot','manappuram','iifl','shriram','bajaj'];
 function ticker(day){
   var its=TICK.map(function(k){var it=item(day,k);return it&&it.value?{k:k,it:it}:null;}).filter(Boolean);if(its.length<3)return '';
-  function li(x,dup){var d=dirOf(x.it),c=hasChg(x.it)?pct(x.it.change):'\u2014';
-    return '<li><a href="#/'+day.id+'/markets"'+(dup?' tabindex="-1"':'')+'><span class="tn">'+esc(SHORT[x.k])+'</span> <span class="tv num">'+esc(x.it.value)+'</span> <span class="tch num '+(d||'flat')+'">'+(ARW[d]?'<span aria-hidden="true">'+ARW[d]+'</span>':'')+esc(c)+'</span></a></li>';}
+  function li(x,dup){var d=dirOf(x.it),c=hasChg(x.it)?pct(x.it.change):'\u2014',unk=goldUnknown(x.k,x.it);
+    if(unk){d='';c='';}
+    return '<li><a href="#/'+day.id+'/markets"'+(dup?' tabindex="-1"':'')+'><span class="tn">'+esc(SHORT[x.k])+'</span> <span class="tv num">'+(unk?'\u2014':esc(x.it.value))+'</span>'+(unk?' <span class="tch flat">benchmark not stated</span>':' <span class="tch num '+(d||'flat')+'">'+(ARW[d]?'<span aria-hidden="true">'+ARW[d]+'</span>':'')+esc(c)+'</span>')+'</a></li>';}
   var a=its.map(function(x){return li(x,false);}).join(''),b=its.map(function(x){return li(x,true);}).join('');
-  return '<section class="tick" data-st aria-label="Key numbers from this edition\u2019s news report. Each opens Markets with its source."><div class="tk-vp"><div class="tk-track"><ul class="tk-list">'+a+'</ul><ul class="tk-list" aria-hidden="true">'+b+'</ul></div></div></section>';}
+  var sess=sessionDate(day);
+  return '<section class="tick" data-st aria-label="Key numbers from this edition\u2019s news report'+(sess?', market session '+esc(dm(sess)):'')+'. Each opens Markets with its source.">'+
+    (sess?'<p class="tk-sess num">Market session '+esc(dm(sess))+'</p>':'')+
+    '<div class="tk-row"><div class="tk-vp"><div class="tk-track"><ul class="tk-list">'+a+'</ul><ul class="tk-list" aria-hidden="true">'+b+'</ul></div></div>'+
+    '<button type="button" class="tk-pp press" aria-pressed="false" aria-label="Pause the scrolling key numbers"><svg viewBox="0 0 20 20" aria-hidden="true" class="i-pause"><rect x="5.5" y="4" width="3" height="12" rx="1"/><rect x="11.5" y="4" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 20 20" aria-hidden="true" class="i-play"><path d="M6.5 4.2v11.6L16 10z"/></svg></button></div></section>';}
+function sessionDate(day){var ds=['nifty','sensex','niftyfin'].map(function(k){var it=item(day,k);return it&&it.asof;}).filter(Boolean).sort();
+  return ds.length?ds[ds.length-1]:'';}
+
 function glance(day,st){if(!st.length)return '';
   return '<section class="g card glance" data-st aria-labelledby="h-gl"><h2 id="h-gl" class="kick">'+(live(day)?'Today at a glance':'At a glance \u00b7 '+esc(shortDay(day.id)))+'</h2><ol>'+
     st.slice(0,3).map(function(s){return '<li><a href="#/'+day.id+'/read/01-daily-watch">'+esc(s.h)+'</a>'+(s.src&&s.src[0]?' <span class="gsrc">'+srcA({label:s.src[0].l,url:s.src[0].u})+'</span>':'')+'</li>';}).join('')+'</ol></section>';}
@@ -412,9 +432,10 @@ function edNav(day){
   o+='<a class="epill press" href="#/archive" aria-label="Past editions: calendar and archive">Past editions</a>';
   return '<nav class="ednav" aria-label="Editions">'+o+'</nav>';}
 function marketsTable(day,keys,cap){
-  var rows=keys.map(function(k){var it=item(day,k);if(!it)return '';var d=dirOf(it);
-    return '<tr><td><span class="nm">'+esc(SHORT[k]||it.name)+'</span><span class="meta">'+itemWhen(it,day.id)+'</span><span class="meta s">'+srcBreak(itemSrc(it))+'</span></td>'+
-      '<td><span class="vc"><span class="v num">'+esc(it.value)+'</span>'+chg(it)+'</span></td><td class="sp">'+spark(k,day.id,72,28,d)+'</td></tr>';}).join('');
+  if(keys.indexOf('gold10g')>=0&&keys.indexOf('goldmcx')<0&&item(day,'goldmcx')){keys=keys.slice();keys.splice(keys.indexOf('gold10g')+1,0,'goldmcx');}
+  var rows=keys.map(function(k){var it=item(day,k);if(!it)return '';var d=dirOf(it),unk=goldUnknown(k,it);
+    return '<tr><td><span class="nm">'+esc(SHORT[k]||it.name)+'</span><span class="meta">'+(unk?'Benchmark not stated':itemWhen(it,day.id))+'</span><span class="meta s">'+srcBreak(itemSrc(it))+'</span></td>'+
+      '<td><span class="vc">'+(unk?'<span class="v num" aria-label="Missing: benchmark not stated">—</span>':'<span class="v num">'+esc(it.value)+'</span>'+chg(it))+'</span></td><td class="sp">'+(unk?'':spark(k,day.id,72,28,d))+'</td></tr>';}).join('');
   if(!rows)return '';
   return '<table class="tc num"><caption>'+cap+'</caption><thead><tr><th scope="col">Item</th><th scope="col">Value · chg</th><th scope="col" class="sp">'+trendHead(keys,day.id)+'</th></tr></thead><tbody>'+rows+'</tbody></table>';}
 function missingLine(day,keys){var miss=keys.filter(function(k){return CORE.indexOf(k)>=0&&!item(day,k);});
@@ -474,8 +495,9 @@ function viewToday(day){
   else if(!psShown)main+=live(day)&&nr&&nr.missing?'<div class="g card empty" data-st><h2>The news desk has not filed yet</h2><p>The 7:00 AM job has not filed for '+esc(day.label)+' yet. This page offers a refresh when it does.</p></div>':'<div class="g card empty" data-st><h2>The news desk did not arrive</h2><p>The 7:00 AM job left no file for '+esc(day.label)+'.</p></div>';
   main+=goldCard(day,false)+circBlock(day);
   /* markets carousel */
-  var tiles=MARKET_ORDER.map(function(k2){var it=item(day,k2);if(!it)return '';var d=dirOf(it);
-    return '<a class="tile g press" href="#/'+day.id+'/markets"><div class="n">'+esc(SHORT[k2])+'</div><div class="v num">'+esc(it.value)+'</div>'+chg(it)+spark(k2,day.id,124,34,d)+'<span class="src">'+(it.asof?dm(it.asof):'as-of n/s')+' · '+esc((it.source&&it.source.label)||'no source')+'</span></a>';}).join('');
+  var tiles=MARKET_ORDER.map(function(k2){var it=item(day,k2);if(!it)return '';var d=dirOf(it),unk=goldUnknown(k2,it);
+    if(unk)return '<a class="tile g press" href="#/'+day.id+'/markets"><div class="n">'+esc(SHORT[k2])+'</div><div class="v num">—</div><span class="src">Benchmark not stated</span></a>';
+    return '<a class="tile g press" href="#/'+day.id+'/markets"><div class="n">'+esc(SHORT[k2])+'</div><div class="v num">'+esc(it.value)+'</div>'+chg(it)+spark(k2,day.id,124,34,d)+'<span class="src">'+(it.asof?dm(it.asof):'as-of n/s')+' · '+esc(k2==='gold10g'&&it.basis?it.basis:((it.source&&it.source.label)||'no source'))+'</span></a>';}).join('');
   main+='<section aria-labelledby="h-mk"><div class="sec" data-st><h2 id="h-mk">Markets</h2><a class="aside" href="#/'+day.id+'/markets">All numbers &amp; sources →</a></div>'+
     (tiles?'<div class="tiles" data-st>'+tiles+'</div>':'<div class="g card" data-st><p>No market figures in today\u2019s report.</p></div>')+'</section>';
   /* peers */
@@ -499,7 +521,7 @@ function viewMarkets(day){
   var all=Object.keys(FULL),idx=['nifty','sensex','niftyfin'],mac=['usdinr','gold10g','goldspot','brent'];
   return header(day,'Markets')+pills(day,'/markets')+'<div class="cols"><div>'+
     '<section aria-labelledby="h-ix"><div class="sec" data-st><h2 id="h-ix">Indices</h2><span class="aside">from today\u2019s news report</span></div><div class="g flush" data-st>'+(marketsTable(day,idx,'Each figure links to the source the report used.')||'')+missingLine(day,idx)+'</div></section>'+
-    '<section aria-labelledby="h-mc"><div class="sec" data-st><h2 id="h-mc">Currency &amp; commodities</h2></div><div class="g flush" data-st>'+(marketsTable(day,mac,'MCX gold is the morning print; spot gold and Brent as stated in the report.')||'')+missingLine(day,mac)+'</div></section>'+goldCard(day,true)+
+    '<section aria-labelledby="h-mc"><div class="sec" data-st><h2 id="h-mc">Currency &amp; commodities</h2></div><div class="g flush" data-st>'+(marketsTable(day,mac,'Gold (₹/10g) shows the benchmark and session printed in this report, IBJA or MCX. Spot gold and Brent as stated in the report.')||'')+missingLine(day,mac)+'</div></section>'+goldCard(day,true)+
     '<section aria-labelledby="h-pr"><div class="sec" data-st><h2 id="h-pr">Peers</h2></div><div class="g flush" data-st>'+(marketsTable(day,PEER_ORDER,'Muthoot Finance is a listed peer, not Muthoot Fincorp (MFL).')||'')+missingLine(day,PEER_ORDER)+'</div></section>'+
     '</div><div class="side">'+flowsBlock(day)+mflMarket(day)+
     '<p class="note" data-st style="margin-top:14px">Key numbers: '+(kn(day).core_found||0)+' of '+(kn(day).core_total||11)+' core items in this edition. Trends use only figures printed in each day\u2019s own report; a day without a figure is a gap.</p></div></div>'+foot();}
@@ -520,7 +542,7 @@ function viewRead(day,key){
   if(list.length)side+='<section id="src-card" aria-labelledby="h-src"><div class="sec"><h2 id="h-src">Sources</h2><span class="aside">'+list.length+'</span></div><div class="g srcs">'+
     list.map(function(s){return '<a href="'+esc(s.u)+'" target="_blank" rel="noopener noreferrer">'+esc(s.l)+'<small>'+esc(domain(s.u))+'</small></a>';}).join('')+'</div></section>';
   return header(day,j.tab||'Read')+pills(day,'/read/'+key)+seg+'<div class="cols"><article class="g art'+(toc.length?' has-toc':'')+'" data-st aria-labelledby="h-art"><div class="kick">'+esc(j.name)+' · '+esc(shortDay(day.id))+'</div><h1 id="h-art" style="margin-top:6px">'+esc(r.title)+'</h1>'+
-    '<p class="by">NBFC Brief · '+esc(j.when)+' IST · '+mins(wordsOf(r))+' min read · '+(r.sources||0)+' sources</p>'+
+    '<p class="by">NBFC Brief · scheduled '+esc(j.when)+' IST · '+mins(wordsOf(r))+' min read · '+(r.sources||0)+' sources</p>'+
     (toc.length?'<nav class="toc" aria-label="Jump to section"><div class="toc-s fx-sc">'+toc.map(function(t){return '<a href="#'+t.id+'" data-jump="'+t.id+'">'+esc(t.t)+'</a>';}).join('')+'</div></nav>':'')+
     '<div class="md">'+body+'</div></article><div class="side">'+side+'</div></div>'+foot();}
 
@@ -576,7 +598,9 @@ function calGrid(mo){
   for(var d=1;d<=n;d++){var id=mo+'-'+p2(d),ed=M.byId[id],lab=DOWS[new Date(y,m,d).getDay()]+' '+d+' '+MONL[m];
     if(ed){focus=id;var a=avail(ed),tp=ARCH.topic&&dayHasHub(ed,ARCH.topic);if(tp)a=a.concat(['t']);
       cells.push('<td role="gridcell"><a class="cd ed'+(id===t?' now':'')+'" href="#/'+id+'" data-cal-id="'+id+'" tabindex="-1"><span class="n">'+d+'</span><span class="dots" aria-hidden="true">'+a.map(function(x){return '<i class="d-'+x+'"></i>';}).join('')+'</span><span class="sr"> '+esc(lab)+': '+esc(availTxt(ed))+(tp?'; has '+HUB[ARCH.topic].n+' items':'')+'</span></a></td>');}
-    else cells.push('<td role="gridcell"><span class="cd" tabindex="-1"><span class="n">'+d+'</span><span class="sr"> '+esc(lab)+': no edition</span></span></td>');}
+    else{var cb=coveredBy(id);
+      cells.push(cb?'<td role="gridcell"><a class="cd cov" href="#/'+cb+'" data-cal-id="'+id+'" tabindex="-1"><span class="n">'+d+'</span><span class="cov-t" aria-hidden="true">in '+dt(cb).getDate()+' '+MONL[dt(cb).getMonth()].slice(0,3)+'</span><span class="sr"> '+esc(lab)+': no separate edition, covered by the '+esc(longDay(cb))+' edition</span></a></td>'
+        :'<td role="gridcell"><span class="cd" tabindex="-1"><span class="n">'+d+'</span><span class="sr"> '+esc(lab)+': no edition</span></span></td>');}}
   while(cells.length%7)cells.push('<td role="gridcell"></td>');
   var rows='';for(var r=0;r<cells.length;r+=7)rows+='<tr>'+cells.slice(r,r+7).join('')+'</tr>';
   var html='<thead><tr>'+['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].map(function(w){return '<th scope="col" abbr="'+w+'"><span aria-hidden="true">'+w[0]+'</span><span class="sr">'+w+'</span></th>';}).join('')+'</tr></thead><tbody>'+rows+'</tbody>';
@@ -586,7 +610,8 @@ function calHtml(mo){var ms=months(),i=ms.indexOf(mo);
   return '<section class="g cal" data-st aria-labelledby="calT"><div class="cal-h"><button type="button" class="ic sm gl press" data-cal="-1" aria-label="Previous month"'+(i<=0?' disabled':'')+'><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg></button>'+
     '<h2 id="calT" aria-live="polite">'+esc(moName(mo))+'</h2><button type="button" class="ic sm gl press" data-cal="1" aria-label="Next month"'+(i>=ms.length-1?' disabled':'')+'><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg></button></div>'+
     topicPicker()+'<div class="cal-vp"><table class="cal-g" role="grid" aria-labelledby="calT" data-hub="'+(ARCH.topic||'')+'">'+calGrid(mo)+'</table></div>'+
-    '<ul class="legend" aria-label="Dot colours"><li><i class="d-n"></i>News</li><li><i class="d-r"></i>Rules</li><li><i class="d-w"></i>Weekly</li><li class="lg-t" data-hub="'+(ARCH.topic||'')+'"'+(ARCH.topic?'':' hidden')+'><i class="d-t"></i><span>'+(ARCH.topic?esc(HUB[ARCH.topic].n):'')+'</span></li></ul></section>';}
+    '<ul class="legend" aria-label="Dot colours"><li><i class="d-n"></i>News</li><li><i class="d-r"></i>Rules</li><li><i class="d-w"></i>Weekly</li>'+(ARCH.mo==='2026-12'?'<li class="lg-c"><i class="d-c"></i>Covered by the 26 Dec edition</li>':'')+'<li class="lg-t" data-hub="'+(ARCH.topic||'')+'"'+(ARCH.topic?'':' hidden')+'><i class="d-t"></i><span>'+(ARCH.topic?esc(HUB[ARCH.topic].n):'')+'</span></li></ul>'+
+    (ARCH.mo==='2026-11'&&M.byId['2026-11-23']?'<p class="note cal-note">Note: the weekly analysis for Monday 23 November did not arrive, so that edition has its news and rules reports only.</p>':'')+'</section>';}
 /* ---------- magazine cover-flow: one continuous strip, oldest left, newest right ----------
    Native horizontal scroll (momentum + snap) drives everything; each frame the covers' transforms are
    computed from scrollLeft (transform only, GPU). Arrows, taps and month jumps run a spring on scrollLeft
@@ -709,7 +734,8 @@ function initArchive(root){
     if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.4)calGo(dx<0?1:-1);},{passive:true});}
 function foot(){var raw=String(M.generated||''),g=zoned(raw)?new Date(raw):null;
   return '<footer class="foot"><p class="disc">Independent summary of public information; not an official view of Muthoot Fincorp Ltd.</p>'+
-    'Every figure links to the source its report used; anything a report did not state is shown as missing. Muthoot Finance appears only as a listed peer, never as Muthoot Fincorp. \u201cPossible impact\u201d notes are neutral context, not investment or financial advice.'+
+    'Sources: every figure and story links to the public source its report used, such as RBI, SEBI, IBBI, NSE, BSE and IBJA publications and news reports. Later editions can correct an earlier figure; the edition date shows which report a figure came from.'+
+    '<br>Every figure links to the source its report used; anything a report did not state is shown as missing. Muthoot Finance appears only as a listed peer, never as Muthoot Fincorp. \u201cPossible impact\u201d notes are neutral context, not investment or financial advice.'+
     (g&&!isNaN(g)?'<br>Data built '+g.toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false})+' IST':'')+' · source: '+esc(M.source||'')+(navigator.onLine===false?' · offline copy':'')+'</footer>';}
 
 /* ---------------- gold card (optional day.gold; hidden when absent) ----------------
@@ -910,7 +936,7 @@ function hubsView(day){if(window.NBHubs)return NBHubs.html(S.view,S.key,PQ,day);
 function dayHasHub(d,slug){if(!d||!slug)return false;if(window.NBHubs&&NBHubs.dayHas){var r=NBHubs.dayHas(d.id,slug);if(r!=null)return r;}
   return !!d.tags&&hubHas(slug,d.tags,'','',null);}
 function topicPicker(){var cur=ARCH.topic||'';
-  return '<div class="tpick" data-st role="group" aria-label="Show topic dots on the calendar"><span class="tp-l" aria-hidden="true">Topic dots</span><div class="tp-s">'+
+  return '<div class="tpick" data-st role="group" aria-label="Show topic dots on the calendar"><span class="tpick-l" aria-hidden="true">Topic dots</span><div class="tp-s">'+
     ['<button type="button" class="pill press" data-atopic="" aria-pressed="'+(!cur)+'">None</button>'].concat(HUBS.map(function(h){
       return '<button type="button" class="pill press" data-atopic="'+h.s+'" data-hub="'+h.s+'" aria-pressed="'+(cur===h.s)+'"><i aria-hidden="true"></i>'+esc(h.n)+'</button>';})).join('')+'</div></div>';}
 function setTopic(slug){ARCH.topic=slug||'';try{sessionStorage.setItem(SITE_NS+'-atopic',ARCH.topic);}catch(e){}
@@ -983,7 +1009,10 @@ function parse(){
   /* #/topic/<hub>/<entity>: one company, regulator or theme inside a hub (hubs.js); key is "hub/entity" */
   if((p[0]==='topic'||p[0]==='peer')&&p[1])return {view:p[0],day:id,key:p[0]==='topic'&&p[2]?p[1]+'/'+p[2]:p[1]};
   if(p[0]==='latest')p[0]=id;
-  if(p[0]&&/^\d{4}-\d{2}-\d{2}$/.test(p[0])){var d=M.byId[p[0]]?p[0]:id;
+  if(p[0]&&/^\d{4}-\d{2}-\d{2}$/.test(p[0])){
+    /* a date with no edition is never swapped for the latest one: say so, and offer the nearest editions */
+    if(!M.byId[p[0]])return {view:'missing',day:p[0],key:p[1]==='markets'?'markets':(p[1]==='read'||JOBS[p[1]])?'read':''};
+    var d=p[0];
     if(p[1]==='markets')return {view:'markets',day:d};
     if(p[1]==='read')return {view:'read',day:d,key:p[2]};
     if(p[1]&&JOBS[p[1]])return {view:'read',day:d,key:p[1]}; /* old site links: #YYYY-MM-DD/01-daily-watch */
@@ -1085,6 +1114,27 @@ function prebuildArchive(){var ric=window.requestIdleCallback||function(f){retur
 function navNow(view){if(!view)return;var tv=tabOf(view);document.querySelectorAll('#tabbar a').forEach(function(a){if(a.dataset.tab===tv)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   syncTabInd(true);var cbT=document.getElementById('cbT'),tpE=document.getElementById('tpE');
   if(view!=='today'&&cbT)cbT.textContent=TTL[view]||'NBFC Brief';if(view==='archive'){if(tpE)tpE.textContent='Archive';var cbS=document.getElementById('cbS');if(cbS)cbS.textContent=M.days.length+' editions \u00b7 latest '+shortDay(M.days[0].id);}}
+function longDay(id){var d=dt(id);return isNaN(d)?id:d.getDate()+' '+MONL[d.getMonth()];}
+function viewMissing(id,sec){
+  var ids=M.days.map(function(d){return d.id;}),prev=null,next=null,sfx=sec?'/'+sec:'';
+  ids.forEach(function(x){if(x<id&&(!prev||x>prev))prev=x;if(x>id&&(!next||x<next))next=x;});
+  var valid=!isNaN(dt(id))&&dt(id).getDate()===+id.slice(8,10);
+  var h='<div class="hd" data-st="h"><p class="greet">Archive</p><h1>'+(valid?'No edition for '+esc(longDay(id)):'No edition at this address')+'</h1>'+
+    '<p class="hsub">'+esc(id)+' has no edition of its own. Nothing was swapped in for it.</p></div>';
+  var cov=coveredBy(id);
+  if(cov)h+='<p class="note" data-st>'+esc(longDay(id))+' is covered by the '+esc(longDay(cov))+' edition.</p>';
+  h+='<div class="g card empty miss-ed" data-st><h2>Nearest editions</h2><div class="miss-l">'+
+    (prev?'<a class="cta press" href="#/'+prev+sfx+'">'+esc(shortDay(prev))+'</a>':'')+
+    (next?'<a class="cta press" href="#/'+next+sfx+'">'+esc(shortDay(next))+'</a>':'')+
+    '<a class="cta ghost press" href="#/archive">Archive</a></div></div>';
+  return h+foot();}
+/* dates between two editions that the later edition covers (combined editions), keyed by the covering edition */
+var COVERED={'2026-12-26':['2026-12-23','2026-12-24','2026-12-25']};
+function coveredBy(id){for(var k in COVERED)if(COVERED[k].indexOf(id)>=0&&M.byId[k])return k;return '';}
+function viewLoadFail(day){
+  return '<div class="hd" data-st="h"><p class="greet">Edition</p><h1>Could not load the '+esc(longDay(day.id))+' edition</h1></div>'+
+    '<div class="g card empty" data-st><h2>'+(navigator.onLine===false?'You are offline':'The edition file did not load')+'</h2><p>This edition exists, but its file could not be loaded'+(navigator.onLine===false?' and it is not saved on this device':'')+'. This is not a missing edition.</p>'+
+    '<div class="miss-l"><a class="cta press" href="" data-retry-day="'+esc(day.id)+'">Retry</a><a class="cta ghost press" href="#/archive">Archive</a></div></div>'+foot();}
 function route(){
   var r=parse(),pv=S.view,pd=S.day,pk=S.key,my=++seq;
   if(!first&&(HUBV[pv]||pv==='calendar'))HUBY[pv+'|'+pk]=scrollY;
@@ -1094,16 +1144,18 @@ function route(){
   return (HUBV[r.view]?loadHubs().then(function(){return getDay(r.day);},function(){return getDay(r.day);}):r.view==='search'?loadSearch().then(function(){return getDay(r.day);},function(){return getDay(r.day);}):getDay(r.day)).then(function(day){
     if(my!==seq)return;
     if(!day&&!(M.days&&M.days.length))return; /* offline with no saved edition: keep the 'Could not load' panel */
+    if(r.view==='missing')day=M.days[0];
+    var loadFail=r.view!=='missing'&&day&&day.stub&&day.loadFailed&&['today','read','markets'].indexOf(r.view)>=0;
     S.view=r.view;S.day=r.day;S.key=r.key;
     var changed=!first&&(pv!==S.view||pd!==S.day||pk!==S.key),dir=changed?dirFor(pv,pd,pk,S.view,S.day,S.key):0;
     var segFrom=pv==='read'&&S.view==='read'?segInd:null;
     dropStage();
     var oh=APP.offsetHeight;
-    var nv=S.view==='archive'?archView():mkView(HUBV[S.view]?hubsView(day):S.view==='calendar'||S.view==='event'?evView():S.view==='search'?searchView():S.view==='threads'?threadsView():S.view==='week'?weekView(day):S.view==='markets'?viewMarkets(day):S.view==='read'?viewRead(day,S.key):viewToday(day));
+    var nv=S.view==='missing'?mkView(viewMissing(S.day,S.key)):loadFail?mkView(viewLoadFail(day)):S.view==='archive'?archView():mkView(HUBV[S.view]?hubsView(day):S.view==='calendar'||S.view==='event'?evView():S.view==='search'?searchView():S.view==='threads'?threadsView():S.view==='week'?weekView(day):S.view==='markets'?viewMarkets(day):S.view==='read'?viewRead(day,S.key):viewToday(day));
     if(nv===CUR)nv=mkView(viewArchive()),nv._arch=1;
     function post(){
       APP.setAttribute('aria-busy','false');
-      document.title=(S.view==='today'?'Today\u2019s Brief':S.view==='threads'?'Threads':S.view==='week'?'Weekly review':(S.view==='calendar'||S.view==='event')&&window.NBEV?NBEV.title(S.view,S.key):HUBV[S.view]&&window.NBHubs?NBHubs.title(S.view,S.key):S.view[0].toUpperCase()+S.view.slice(1))+' · '+shortDay(day.id)+' · NBFC Brief';
+      document.title=S.view==='missing'?'No edition for '+longDay(S.day)+' · NBFC Brief':((S.view==='today'?'Today\u2019s Brief':S.view==='threads'?'Threads':S.view==='week'?'Weekly review':(S.view==='calendar'||S.view==='event')&&window.NBEV?NBEV.title(S.view,S.key):HUBV[S.view]&&window.NBHubs?NBHubs.title(S.view,S.key):S.view[0].toUpperCase()+S.view.slice(1))+' · '+shortDay(day.id)+' · NBFC Brief');
       document.querySelectorAll('#tabbar a').forEach(function(a){var t=a.dataset.tab;
         a.href=t==='archive'?'#/archive':t==='topics'?'#/topics':t==='today'?'#/'+day.id:'#/'+day.id+'/'+t;
         if(t===tabOf(S.view))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
@@ -1154,7 +1206,10 @@ function swapOut(root,keepSeg){
     return el.animate([{opacity:o,transform:'none'},{opacity:.12,transform:'translateY(-4px)'}],{duration:100,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});});
   return Promise.all(anims.map(function(x){return x.finished.catch(function(){});}));}
 APP.addEventListener('click',function(e){
-  var t=e.target.closest('button,a[data-jump]');if(!t)return;
+  var t=e.target.closest('button,a[data-jump],a[data-retry-day]');if(!t)return;
+  if(t.classList.contains('tk-pp')){var tk=t.closest('.tick'),paused=tk.classList.toggle('paused');t.setAttribute('aria-pressed',String(paused));
+    t.setAttribute('aria-label',paused?'Resume the scrolling key numbers':'Pause the scrolling key numbers');return;}
+  if(t.dataset.retryDay){e.preventDefault();var dd=M.byId[t.dataset.retryDay];if(dd)dd.loadFailed=false;route();return;}
   if(t.dataset.cal){calGo(+t.dataset.cal);return;}
   if(t.dataset.atopic!=null){setTopic(t.dataset.atopic);return;}
   if(t.dataset.cf){cfStep(+t.dataset.cf);return;}
@@ -1301,11 +1356,39 @@ window.__nbfcProbe=probe;window.__nbfcShowUpdate=showUpdate;
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')probe();});
 window.addEventListener('online',probe);setInterval(probe,10*60*1000);
 
+/* Offline: on the first visit the edition data can arrive before the service worker controls the page, so it is
+   never saved. Once the worker is ready, save the current edition and the files it needs, then check the cache
+   before saying it is saved. */
+var OFFLINE_SAID=false;
+function saveForOffline(force){
+  if(!('serviceWorker' in navigator)||!window.caches||navigator.onLine===false||!M.days.length)return Promise.resolve(false);
+  var id=M.days[0].id,urls=['/data/latest.json','/data/'+id+'.json','/data.js'];
+  return navigator.serviceWorker.ready.then(function(){return caches.keys();}).then(function(keys){
+    var dn=keys.filter(function(k){return k.indexOf('nbfc-brief-data-')===0;})[0]||'nbfc-brief-data-v1';
+    return caches.open(dn);}).then(function(c){
+    return Promise.all(urls.map(function(u){return c.match(u,{ignoreSearch:true}).then(function(hit){
+      if(hit&&!force)return true;
+      return fetch(u,{cache:'no-cache'}).then(function(r){return r.ok?c.put(u,r.clone()).then(function(){return true;}):false;},function(){return false;});});}))
+    .then(function(oks){return Promise.all(urls.slice(0,2).map(function(u){return c.match(u,{ignoreSearch:true});})).then(function(h){
+      var saved=h.every(Boolean)&&oks[0]&&oks[1];
+      if(saved&&!OFFLINE_SAID){OFFLINE_SAID=true;try{if(sessionStorage.getItem('nbfc-brief-offline-said')!==id){sessionStorage.setItem('nbfc-brief-offline-said',id);toast('Saved for offline reading');}}catch(e){}}
+      return !!saved;});});
+  }).catch(function(){return false;});}
+/* scroll cue: compact filter rows that run past the edge fade out on the right while more chips remain */
+var CUE_SEL='.tp-s,.pills,.toc-s,.sx-row,.dls,.cstrip,.tiles';
+function cueOne(el){el.classList.add('fx-cue');el.classList.toggle('more',el.scrollWidth-el.clientWidth-el.scrollLeft>4);}
+function cueScan(root){[].forEach.call((root||document).querySelectorAll(CUE_SEL),function(el){cueOne(el);
+  if(!el._cue){el._cue=1;el.addEventListener('scroll',function(){cueOne(el);},{passive:true});}});}
+document.addEventListener('scroll',function(e){var el=e.target;if(el&&el.nodeType===1&&el.matches&&el.matches(CUE_SEL))cueOne(el);},true);
+window.addEventListener('resize',function(){cueScan();});
+if(window.MutationObserver)new MutationObserver(function(){if(!cueScan.q){cueScan.q=1;requestAnimationFrame(function(){cueScan.q=0;cueScan();});}}).observe(document.getElementById('app'),{childList:true,subtree:true});
 if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',function(){
   var had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',function(){if(had)showUpdate();had=true;});
   navigator.serviceWorker.register('/sw.js').then(function(reg){
     document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')reg.update().catch(function(){});});
+    navigator.serviceWorker.ready.then(function(){saveForOffline(false);});
   }).catch(function(){});
+  window.addEventListener('online',function(){saveForOffline(false);});
   setTimeout(probe,4000);});
 })();

@@ -6,7 +6,7 @@
    that is used instead. Tags: story/circular/calendar "tags" {companies,regulators,topics} win; otherwise
    simple keyword heuristics fill them in. Labels: latest.json "tag_labels", else Title Case with acronyms. */
 (function(){'use strict';
-var NB=window.__NB,esc=NB.esc,IDXV=8,DBN=NB.ns+'-search',RKEY=NB.ns+'-recent';
+var NB=window.__NB,esc=NB.esc,IDXV=9,DBN=NB.ns+'-search',RKEY=NB.ns+'-recent';
 /* ---------- text ---------- */
 var STOP={};'the a an and or of to in on for by with at is are was were be as it its from that this into than has have had not no'.split(' ').forEach(function(w){STOP[w]=1;});
 function norm(s){return String(s==null?'':s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'');}
@@ -212,23 +212,38 @@ function pool(items,n,fn,prog){var i=0,done=0,res=new Array(items.length);
   return new Promise(function(ok){if(!items.length)return ok(res);function next(){if(i>=items.length)return;var k=i++;
     fn(items[k]).then(function(v){res[k]=v;},function(){res[k]=null;}).then(function(){done++;if(prog)prog(done,items.length);if(done===items.length)ok(res);else next();});}
     for(var j=0;j<Math.min(n,items.length);j++)next();});}
-var building=null;
+var building=null,PART=null; /* PART: {ok,total,missing:[ids]} while the index in use is incomplete */
+function isComplete(c){return !!c&&c.v===IDXV&&c.complete===true;}
 function ensure(prog){if(building)return building;
   building=Promise.all([getJSON('/data/latest.json').catch(function(){return null;}),idbGet()]).then(function(a){var j=a[0],c=a[1];
     var gen=j?j.generated:(c?c.gen:NB.M.generated);if(j&&j.tag_labels)LABELS=j.tag_labels;else if(c&&c.labels)LABELS=c.labels;
-    var fresh=c&&c.v===IDXV&&c.gen===gen;
-    if(c&&c.v===IDXV){compile(c);IX.stale=!fresh;if(fresh||!j)return IX;}
+    var fresh=isComplete(c)&&c.gen===gen;
+    if(isComplete(c)){compile(c);IX.stale=!fresh;PART=null;if(fresh||!j)return IX;}
+    else if(c&&IX&&!IX.partial){/* keep showing what is compiled */}
     var t0=performance.now();
-    var pre=j&&typeof j.search_index==='string'?getJSON('/data/'+j.search_index.replace(/^.*\//,'')).then(function(p){if(!p||p.v!==IDXV||!Array.isArray(p.docs))throw 0;return p.docs;}):Promise.reject(0);
-    return pre.catch(function(){
+    /* prebuilt index: latest.json "search_index", else /search-index.json when it was built from this same publish (same "generated") */
+    var preName=j&&typeof j.search_index==='string'?'/data/'+j.search_index.replace(/^.*\//,''):'/search-index.json';
+    var pre=j?getJSON(preName).then(function(p){if(!p||p.v!==IDXV||!Array.isArray(p.docs)||p.generated!==j.generated)throw 0;
+        if(Array.isArray(p.days)&&p.days.length<(j.days||[]).length)throw 0;return p.docs;}):Promise.reject(0);
+    return pre.then(function(docs){return {docs:docs,missing:[],total:(j.days||[]).length};},function(){
       var ids=j?(j.days||[]).map(function(d){return d.id;}):NB.ownDays();
       return pool(ids,4,function(id){if(j&&j.today&&j.today.id===id)return Promise.resolve(j.today);var m=NB.M.byId[id];
         if(m&&!m.stub&&(NB.M.source!=='data.js'||NB.legacyOK))return Promise.resolve(m);return getJSON('/data/'+id+'.json');},function(d,n){if(prog)prog(d,n);})
-        .then(function(days){var docs=[];days.forEach(function(d){if(d&&d.id)docs.push.apply(docs,docsOf(d));});return docs;});
-    }).then(function(docs){var ms=Math.round(performance.now()-t0),pack={v:IDXV,gen:gen,docs:docs,labels:LABELS,n:(j?j.days.length:0),ms:ms};
-      pack.bytes=JSON.stringify(docs).length;idbPut(pack);var was=IX;compile(pack);IX.stale=false;IX.rebuilt=!!was;return IX;});
+        .then(function(days){var docs=[],missing=[];days.forEach(function(d,i){if(d&&d.id)docs.push.apply(docs,docsOf(d));else missing.push(ids[i]);});
+          return {docs:docs,missing:missing,total:ids.length};});
+    }).then(function(b){var ms=Math.round(performance.now()-t0),was=IX;
+      if(b.missing.length){
+        PART={ok:b.total-b.missing.length,total:b.total,missing:b.missing};
+        /* never save an incomplete index as complete; keep the last complete one if there is one */
+        if(isComplete(c)){compile(c);IX.stale=true;IX.partial=false;IX.keptComplete=true;return IX;}
+        var pack={v:IDXV,gen:gen,docs:b.docs,labels:LABELS,n:b.total,ms:ms,complete:false};
+        pack.bytes=JSON.stringify(b.docs).length;compile(pack);IX.stale=true;IX.partial=true;IX.keptComplete=false;return IX;}
+      PART=null;
+      var pack2={v:IDXV,gen:gen,docs:b.docs,labels:LABELS,n:b.total,ms:ms,complete:true};
+      pack2.bytes=JSON.stringify(b.docs).length;idbPut(pack2);compile(pack2);IX.stale=false;IX.partial=false;IX.rebuilt=!!was;return IX;});
   }).then(function(x){building=null;return x;},function(e){building=null;throw e;});
   return building;}
+function coverage(){return PART;}
 /* ---------- query ---------- */
 function run(q,f){if(!IX)return [];var qt=toks(q),docs=IX.all,cand=null;
   qt.forEach(function(tk){var alts=ALIAS[tk]||[tk],set={};
@@ -309,20 +324,32 @@ function recent(){try{return JSON.parse(localStorage.getItem(RKEY)||'[]');}catch
 function recLabel(x){var p=new URLSearchParams(x),l=[p.get('q')||''];GROUPS.forEach(function(G){(p.get(G[2])||'').split(',').filter(Boolean).forEach(function(s){l.push(label(G[0],s));});});return l.filter(Boolean).join(' · ');}
 function remember(){var x=qsNow();if(!x)return;var r=recent().filter(function(y){return y!==x;});r.unshift(x);try{localStorage.setItem(RKEY,JSON.stringify(r.slice(0,6)));}catch(e){}}
 function sync(){var x=qsNow();history.replaceState(history.state,'','#/search'+(x?'?'+x:''));NB.searchQs=x;}
+function showPart(){if(!root||!root.isConnected)return;var el=document.getElementById('sxPart');
+  if(!el){var cnt=document.getElementById('sxCnt');if(!cnt)return;el=document.createElement('div');el.id='sxPart';el.className='sx-part';el.setAttribute('role','status');cnt.parentNode.insertBefore(el,cnt.nextSibling);}
+  if(!PART){el.hidden=true;el.innerHTML='';return;}
+  el.hidden=false;
+  el.innerHTML='<span>'+(IX&&IX.keptComplete?'Some editions could not be loaded. Showing the last complete index, ':'Searched ')+
+    (IX&&IX.keptComplete?'':PART.ok+' of '+PART.total+' editions. '+(PART.total-PART.ok)+' could not be loaded, so some results may be missing.')+
+    (IX&&IX.keptComplete?PART.ok+' of '+PART.total+' editions loaded this time.':'')+'</span> <button type="button" class="sx-retry press" data-sxretry="1">Retry</button>';}
+function retrySearch(){if(building)return;ensure().then(function(){if(!root||!root.isConnected)return;var meta=document.getElementById('sxMeta');
+  if(meta&&IX&&!PART)meta.textContent=NB.M.days.length+' editions · '+IX.docs.length.toLocaleString('en-IN')+' items';render();showPart();}).catch(function(){showPart();});}
+window.addEventListener('online',function(){if(PART)retrySearch();});
 function mount(nv,qs,focus){root=nv;inp=nv.querySelector('#sxq');readQs(qs);var fl=nv.querySelector('#sxFl'),meta=nv.querySelector('#sxMeta');
   function paintF(){fl.innerHTML=filtersHtml();}
   paintF();render();
-  if(!IX||IX.stale){var t0=performance.now();ensure(function(d,n){var c=document.getElementById('sxCnt');if(c&&!IX)c.textContent='Building the search index… '+d+' of '+n+' editions';})
+  if(!IX||IX.stale||PART){var t0=performance.now();ensure(function(d,n){var c=document.getElementById('sxCnt');if(c&&!IX)c.textContent='Building the search index… '+d+' of '+n+' editions';})
     .then(function(){if(!root.isConnected)return;meta.textContent=NB.M.days.length+' editions · '+IX.docs.length.toLocaleString('en-IN')+' items'+(IX.ms!=null&&IX.rebuilt!==undefined?'':'');
-      NB.lastBuild={ms:Math.round(performance.now()-t0),docs:IX.docs.length,bytes:IX.bytes,gen:IX.gen};paintF();render();})
+      NB.lastBuild={ms:Math.round(performance.now()-t0),docs:IX.docs.length,bytes:IX.bytes,gen:IX.gen};paintF();render();showPart();})
     .catch(function(){var c=document.getElementById('sxCnt');if(c)c.textContent='Search needs the editions once online. Connect and try again.';});}
   else meta.textContent=NB.M.days.length+' editions · '+IX.docs.length.toLocaleString('en-IN')+' items';
+  showPart();
   inp.addEventListener('input',function(){ST.q=inp.value;document.getElementById('sxX').hidden=!inp.value;clearTimeout(deb);deb=setTimeout(function(){sync();render();},90);});
   inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();clearTimeout(deb);sync();render();remember();if(matchMedia('(pointer:coarse)').matches)inp.blur();}
     else if(e.key==='ArrowDown'){var a=root.querySelector('.sx-a');if(a){e.preventDefault();a.focus();}}
     else if(e.key==='Escape'&&inp.value){e.preventDefault();inp.value='';ST.q='';sync();render();document.getElementById('sxX').hidden=true;}});
   nv.querySelector('#sxF').addEventListener('submit',function(e){e.preventDefault();});
   nv.addEventListener('click',function(e){var b=e.target.closest('button,a.sx-a');if(!b||!root.contains(b))return;
+    if(b.dataset.sxretry){retrySearch();return;}
     if(b.id==='sxX'){inp.value='';ST.q='';b.hidden=true;sync();render();inp.focus();return;}
     if(b.dataset.g){var arr=ST.f[b.dataset.g],s=b.dataset.s,ix=arr.indexOf(s);if(ix>=0)arr.splice(ix,1);else arr.push(s);sync();paintF();render();
       var nb=fl.querySelector('[data-g="'+b.dataset.g+'"][data-s="'+CSS.escape(s)+'"]');if(nb)nb.focus();return;}
@@ -337,5 +364,5 @@ function mount(nv,qs,focus){root=nv;inp=nv.querySelector('#sxq');readQs(qs);var 
   (IX&&!IX.stale?Promise.resolve(IX):ensure()).then(function(){return EXT.length?false:extLoad();}).then(function(ch){if(ch&&root===nv&&nv.isConnected){paintF();render();}}).catch(function(){});
   if(focus)inp.focus({preventScroll:true});
   else if(ST.y&&NB.searchBack){scrollTo(0,ST.y);}}
-window.NBSearch={html:html,mount:mount,ensure:ensure,run:function(q,f){return run(q,f||{tp:[],rg:[],co:[],st:[],th:[]});},extLoad:extLoad,ix:function(){return IX;},docsOf:docsOf,label:label};
+window.NBSearch={html:html,mount:mount,ensure:ensure,run:function(q,f){return run(q,f||{tp:[],rg:[],co:[],st:[],th:[]});},extLoad:extLoad,ix:function(){return IX;},coverage:coverage,retry:retrySearch,docsOf:docsOf,label:label};
 })();
