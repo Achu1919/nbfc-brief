@@ -611,7 +611,8 @@ function calHtml(mo){var ms=months(),i=ms.indexOf(mo);
     '<h2 id="calT" aria-live="polite">'+esc(moName(mo))+'</h2><button type="button" class="ic sm gl press" data-cal="1" aria-label="Next month"'+(i>=ms.length-1?' disabled':'')+'><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg></button></div>'+
     topicPicker()+'<div class="cal-vp"><table class="cal-g" role="grid" aria-labelledby="calT" data-hub="'+(ARCH.topic||'')+'">'+calGrid(mo)+'</table></div>'+
     '<ul class="legend" aria-label="Dot colours"><li><i class="d-n"></i>News</li><li><i class="d-r"></i>Rules</li><li><i class="d-w"></i>Weekly</li>'+(ARCH.mo==='2026-12'?'<li class="lg-c"><i class="d-c"></i>Covered by the 26 Dec edition</li>':'')+'<li class="lg-t" data-hub="'+(ARCH.topic||'')+'"'+(ARCH.topic?'':' hidden')+'><i class="d-t"></i><span>'+(ARCH.topic?esc(HUB[ARCH.topic].n):'')+'</span></li></ul>'+
-    (ARCH.mo==='2026-11'&&M.byId['2026-11-23']?'<p class="note cal-note">Note: the weekly analysis for Monday 23 November did not arrive, so that edition has its news and rules reports only.</p>':'')+'</section>';}
+    '<div class="cal-notes">'+calNotes(ARCH.mo)+'</div></section>';}
+function calNotes(mo){return (mo==='2026-11'&&M.byId['2026-11-23']?'<p class="note cal-note">Note: the weekly analysis for Monday 23 November did not arrive, so that edition has its news and rules reports only.</p>':'');}
 /* ---------- magazine cover-flow: one continuous strip, oldest left, newest right ----------
    Native horizontal scroll (momentum + snap) drives everything; each frame the covers' transforms are
    computed from scrollLeft (transform only, GPU). Arrows, taps and month jumps run a spring on scrollLeft
@@ -650,7 +651,7 @@ function cfPaint(){var c=CF;c.raf=0;if(!c||!c.vp.isConnected)return;
     var sg=d<0?-1:1,m=Math.min(a,1),X=sg*(a<=1?a*X1:X1+(a-1)*XS);
     el.style.transform='translate3d('+(X-d*c.step).toFixed(1)+'px,0,0) perspective(800px) rotateY('+(-sg*m*65).toFixed(2)+'deg) scale('+(1-m*.1-Math.max(0,a-1)*.04).toFixed(4)+')';
     el.style.zIndex=String(200-Math.round(a*20));
-    el.style.opacity=a>4.6?Math.max(0,1-(a-4.6)/.6).toFixed(3):'';}}
+    el.style.opacity=a>4.6?Math.max(0.82,1-(a-4.6)/.6).toFixed(3):'';}}
 function cfSched(){if(CF&&!CF.raf)CF.raf=requestAnimationFrame(cfPaint);}
 function cfIdx(){return CF?Math.max(0,Math.min(CF.n-1,Math.round(CF.vp.scrollLeft/CF.step))):0;}
 function cfSettle(){var c=CF;if(!c||c.sp)return;var i=cfIdx(),d=c.list[i];c.i=i;
@@ -715,7 +716,7 @@ function viewArchive(){
 function calShow(mo,delta){var ms=months(),i=ms.indexOf(mo);if(i<0)return;ARCH.mo=mo;
   var g=$('.cal-g'),t=$('#calT'),bs=document.querySelectorAll('[data-cal]');if(!g)return;
   t.textContent=moName(ARCH.mo);bs[0].disabled=i<=0;bs[1].disabled=i>=ms.length-1;
-  function swap(){g.innerHTML=calGrid(ARCH.mo);if(!RM.matches&&g.animate)g.animate([{transform:'translateX('+(delta*24)+'px)',opacity:0},{transform:'none',opacity:1}],{duration:SPRINGS.Quick.ms,easing:SPRINGS.Quick.easing});}
+  function swap(){g.innerHTML=calGrid(ARCH.mo);var cn=$('.cal-notes');if(cn)cn.innerHTML=calNotes(ARCH.mo);var lc=$('.legend .lg-c');if(ARCH.mo==='2026-12'&&!lc){var ul=$('.legend');if(ul)ul.insertAdjacentHTML('beforeend','<li class="lg-c"><i class="d-c"></i>Covered by the 26 Dec edition</li>');}else if(lc&&ARCH.mo!=='2026-12')lc.remove();if(!RM.matches&&g.animate)g.animate([{transform:'translateX('+(delta*24)+'px)',opacity:0},{transform:'none',opacity:1}],{duration:SPRINGS.Quick.ms,easing:SPRINGS.Quick.easing});}
   if(RM.matches||!g.animate)swap();else g.animate([{transform:'none',opacity:1},{transform:'translateX('+(-delta*24)+'px)',opacity:0}],{duration:110,easing:'cubic-bezier(.4,0,1,1)'}).finished.then(swap,swap);}
 function calGo(delta){var ms=months(),i=ms.indexOf(ARCH.mo)+delta;if(i<0||i>=ms.length)return;var mo=ms[i];calShow(mo,delta);
   if(CF){var L=CF.list,j=-1;for(var k=L.length-1;k>=0;k--)if(L[k].id.slice(0,7)===mo){j=k;break;}if(j>=0)cfGo(j);}}
