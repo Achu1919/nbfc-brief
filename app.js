@@ -1121,7 +1121,7 @@ function viewMissing(id,sec){
   ids.forEach(function(x){if(x<id&&(!prev||x>prev))prev=x;if(x>id&&(!next||x<next))next=x;});
   var valid=!isNaN(dt(id))&&dt(id).getDate()===+id.slice(8,10);
   var h='<div class="hd" data-st="h"><p class="greet">Archive</p><h1>'+(valid?'No edition for '+esc(longDay(id)):'No edition at this address')+'</h1>'+
-    '<p class="hsub">'+esc(id)+' has no edition of its own. Nothing was swapped in for it.</p></div>';
+    '<p class="hsub">'+esc(id)+' has no edition of its own, so no other edition is shown in its place.</p></div>';
   var cov=coveredBy(id);
   if(cov)h+='<p class="note" data-st>'+esc(longDay(id))+' is covered by the '+esc(longDay(cov))+' edition.</p>';
   h+='<div class="g card empty miss-ed" data-st><h2>Nearest editions</h2><div class="miss-l">'+
