@@ -5,7 +5,7 @@
    over 3 s (or is down), the saved copy is shown and the app offers "New edition available — Refresh". Fonts: cache-first.
    search.js, hubs.js, events.js, cu.js, parallax.js and parallax.css are precached with the shell (it is only executed when Search opens); the search index itself lives in IndexedDB. */
 const NS = 'nbfc-brief-';
-const VERSION = 'v17-2026-12-17-aitech';
+const VERSION='v18b-2026-12-26-audit';
 const SHELL = `${NS}shell-${VERSION}`;
 const DATA = `${NS}data-v1`;
 const FONTS = `${NS}fonts-v1`;

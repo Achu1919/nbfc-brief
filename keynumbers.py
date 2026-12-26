@@ -199,9 +199,21 @@ def parse_block(text: str, edition: date, warn=None):
             items.append({"key": key, "name": k[1], "group": k[2], "value": value, "change": change,
                           "dir": _direction(change) if change else "flat", "asof": asof,
                           "asof_label": asof_label, "basis": _clean(get(r, "basis")) or None,
-                          "source": src, "origin": "block"})
+                          "source": src, "origin": "block", "_label": name})
             if warn and not asof_label:
                 warn(f"key number '{name}' has no as-of date")
+    # Gold benchmarks: a row named "MCX gold" beside a separate "Gold (₹/10g)" row is a different instrument
+    # (MCX futures, not the IBJA rate). Keep it as its own key "goldmcx" instead of dropping it as a duplicate,
+    # so both 29 Nov values survive. A lone MCX-named row stays gold10g (its basis says MCX).
+    gold_rows = [it for it in items if it["key"] == "gold10g"]
+    if len(gold_rows) > 1:
+        mcx = [it for it in gold_rows if _norm(it.pop("_label", "")).startswith("mcx")]
+        plain = [it for it in gold_rows if it not in mcx]
+        if mcx and plain:
+            for it in mcx:
+                it["key"], it["name"] = "goldmcx", "MCX gold (₹/10g)"
+    for it in items:
+        it.pop("_label", None)
     seen, uniq = set(), []
     for it in items:
         if it["key"] in seen:

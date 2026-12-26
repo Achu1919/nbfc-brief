@@ -1,0 +1,17 @@
+# Known build-warning exceptions (audit item 10). One substring per line.
+# release_check.py counts a warning as known when it contains one of these; anything else is reported as new.
+# Key-number rows that are intentionally not core items (they stay in the report text only).
+unknown key-number item 'India VIX'
+unknown key-number item 'Nifty Bank'
+unknown key-number item 'NIFTY Midcap 100'
+unknown key-number item 'NIFTY Smallcap 100'
+unknown key-number item 'Muthoot Microfin
+unknown key-number item 'MCX silver
+# One historical row without an as-of date (24 Oct 2026, Shriram Finance).
+2026-10-24: key number 'Shriram Finance' has no as-of date
+# Source filtering: aggregator or banned sources are dropped on purpose.
+dropped (aggregator source
+banned source
+extra source(s) dropped (cap
+no stable title in story_map.json
+dropped (only aggregator sources

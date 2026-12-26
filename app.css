@@ -31,7 +31,7 @@
   --elev-1:0 1px 2px rgba(40,32,20,.05);
   --elev-2:0 1px 2px rgba(40,32,20,.05),0 6px 20px rgba(40,32,20,.07);
   --elev-3:0 2px 6px rgba(40,32,20,.08),0 18px 40px rgba(40,32,20,.15);
-  --cover:var(--n900);--cover-wk:var(--a700);--cover-ink:#F3F4F6;--cover-ink2:rgba(243,244,246,.68);--cover-line:rgba(255,255,255,.16);--cover-edge:transparent;
+  --cover:var(--n900);--cover-wk:var(--a700);--cover-ink:#F3F4F6;--cover-ink2:rgba(243,244,246,.9);--cover-line:rgba(255,255,255,.16);--cover-edge:transparent;
   --dot-n:var(--a600);--dot-r:var(--warn);--dot-w:var(--n700);--dot-a:var(--up);
 }
 :root[data-theme=dark]{--glass-tint:rgba(30,32,38,.66);--glass-tint-x:rgba(28,30,36,.5);--glass-spec:rgba(255,255,255,.10);--glass-rim:rgba(255,255,255,.26);--glass-rim2:rgba(255,255,255,.08);--glass-line:rgba(255,255,255,.08);
@@ -53,7 +53,7 @@
 @media (min-width:400px){:root{--gut:20px}}
 
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{background:var(--bg);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}/* audit 7: keyboard focus is scrolled clear of the fixed header (60px) and tab bar (78px from the bottom) */html{scroll-padding-top:72px;scroll-padding-bottom:calc(90px + env(safe-area-inset-bottom))}
 body{font-family:var(--sans);font-size:var(--t-15);line-height:1.5;color:var(--text-1);background:var(--bg);min-height:100dvh;
   -webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01";overflow-x:hidden;padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 a{color:var(--accent);text-underline-offset:2px;text-decoration-thickness:1px}
@@ -1065,3 +1065,28 @@ a.tl-t{min-height:24px;padding:2px 0}a.tl-t:hover{text-decoration:underline}
 @media (prefers-reduced-motion:reduce){.ecd,.evr{transition:none}.ecd:active{transform:none}}
 @media (forced-colors:active){.evr::before,.evd-company,.evd-debt,.evd-regulation,.evd-market{background:CanvasText}.ecd.sel{outline:2px solid Highlight;background:Highlight;color:HighlightText}
   .ecd.now:not(.sel){border:1px solid CanvasText}.evrows,.evlink,.evmove,.evth,.evcond{border:1px solid CanvasText}.evc .dl-d{border:1px solid CanvasText}}
+
+/* ---- audit fixes 26 Dec 2026: labels and behaviour only ---- */
+/* 5: Archive topic-dots label has its own class, so it no longer shares the header's .tp-l sizing */
+.tpick-l{flex:none;font-size:var(--t-12);color:var(--text-3);font-weight:600;white-space:nowrap}
+@media (max-width:359px){.tpick{flex-wrap:wrap;row-gap:6px}.tpick .tp-s{flex:1 1 100%}}
+/* 6: dates covered by a combined edition */
+.cd.cov{border:1px dashed var(--line,var(--hairline));color:var(--text-2);display:flex;flex-direction:column;align-items:center;justify-content:center;text-decoration:none}
+.cd.cov .cov-t{font-size:9px;line-height:1;color:var(--text-3);white-space:nowrap}
+.legend .d-c{background:transparent;border:1px dashed var(--text-3);box-sizing:border-box}
+.cal-note{margin:10px 2px 0}
+/* 2: missing edition page */
+.miss-l{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+/* 6 + 7: ticker session date and Pause/Resume */
+.tk-sess{margin:0;padding:6px var(--gut) 0;font-size:var(--t-12);color:var(--text-3);font-weight:600}
+.tk-row{display:flex;align-items:stretch}
+.tk-row .tk-vp{flex:1;min-width:0}
+.tk-pp{flex:none;width:44px;min-height:44px;border:0;background:transparent;color:var(--text-2);display:grid;place-items:center;cursor:pointer}
+.tk-pp svg{width:18px;height:18px;fill:currentColor}
+.tk-pp .i-play{display:none}
+.tick.paused .tk-pp .i-play{display:block}.tick.paused .tk-pp .i-pause{display:none}
+.tick.paused .tk-track{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.tk-pp{display:none}}
+/* 7: scroll cue on compact filter rows that overflow */
+/* the cue is a fading edge on the row itself, so it needs no wrapper and works on any background */
+.fx-cue.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent)}

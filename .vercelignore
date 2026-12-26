@@ -24,3 +24,8 @@
 /tests/fixtures/*
 !/tests/fixtures/content-upgrade
 !/tests/fixtures/content-upgrade/**
+# static share pages, sitemap and prebuilt search index (audit fixes 26 Dec)
+!/editions
+!/editions/**
+!/sitemap.xml
+!/search-index.json
