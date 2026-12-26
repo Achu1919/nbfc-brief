@@ -53,7 +53,7 @@
 @media (min-width:400px){:root{--gut:20px}}
 
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{background:var(--bg);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}/* audit 7: keyboard focus is scrolled clear of the fixed header (60px) and tab bar (78px from the bottom) */html{scroll-padding-top:72px;scroll-padding-bottom:calc(90px + env(safe-area-inset-bottom))}
 body{font-family:var(--sans);font-size:var(--t-15);line-height:1.5;color:var(--text-1);background:var(--bg);min-height:100dvh;
   -webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01";overflow-x:hidden;padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 a{color:var(--accent);text-underline-offset:2px;text-decoration-thickness:1px}
