@@ -1356,6 +1356,50 @@
       "regulators": [
         "rbi"
       ]
+    },
+    "rbi-bulletin-nbfc-credit-oct-2026": {
+      "title": "RBI Bulletin NBFC credit growth and retail trend",
+      "regulators": [
+        "rbi"
+      ]
+    },
+    "crisil-nbfc-profitability-fy28-2026-12": {
+      "title": "Crisil FY28 NBFC profitability outlook",
+      "regulators": []
+    },
+    "rbi-bulletin-complaints-study-2026-12": {
+      "title": "RBI Bulletin study on post-transaction grievances",
+      "regulators": [
+        "rbi"
+      ]
+    },
+    "crisil-hfc-profitability-fy28-2026-12": {
+      "title": "Crisil FY28 housing finance profitability outlook",
+      "regulators": []
+    },
+    "nuvama-investors-banks-over-nbfcs-2026-12": {
+      "title": "Global investor preference for Indian banks over NBFCs",
+      "regulators": []
+    },
+    "macro-mfi-ticket-sizes-crif-2026-12": {
+      "title": "Microfinance ticket-size surge and rural repayment stress",
+      "regulators": []
+    },
+    "ai-mckinsey-banking-agents-2026-12": {
+      "title": "Third-party AI financial agents in retail banking",
+      "regulators": []
+    },
+    "rbi-payment-systems-operational-governance-2026-12": {
+      "title": "RBI Payment Systems Operational Governance Directions",
+      "regulators": [
+        "rbi"
+      ]
+    },
+    "rbi-payment-systems-miscellaneous-2026-12": {
+      "title": "RBI Payment Systems Miscellaneous Directions",
+      "regulators": [
+        "rbi"
+      ]
     }
   },
   "2026-10-23-rules-35": {
