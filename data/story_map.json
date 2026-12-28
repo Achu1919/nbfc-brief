@@ -1400,6 +1400,28 @@
       "regulators": [
         "rbi"
       ]
+    },
+    "piramal-revolving-credit-gold-loans-2026-12": {
+      "title": "Piramal Finance revolving credit and gold loans",
+      "regulators": [
+        "rbi"
+      ]
+    },
+    "cred-newtap-finance-rbi-approval-2026-12": {
+      "title": "Cred acquisition of NBFC Newtap Finance",
+      "regulators": [
+        "rbi"
+      ]
+    },
+    "equirus-nbfc-consolidation-2027-2026-12": {
+      "title": "Foreign capital and NBFC consolidation",
+      "regulators": []
+    },
+    "macro-cyberattacks-cash-liquidity-2026-12": {
+      "title": "Bank cyberattacks and cash liquidity risk",
+      "regulators": [
+        "rbi"
+      ]
     }
   },
   "2026-10-23-rules-35": {
