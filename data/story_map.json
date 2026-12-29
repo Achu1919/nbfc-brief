@@ -1422,6 +1422,63 @@
       "regulators": [
         "rbi"
       ]
+    },
+    "rbi-trend-progress-bank-nbfc-gold-loans-2026": {
+      "title": "RBI report on bank and NBFC gold lending",
+      "regulators": [
+        "rbi"
+      ]
+    },
+    "rbi-trend-progress-nbfc-funding-2026": {
+      "title": "RBI report on NBFC funding and bank borrowings",
+      "regulators": [
+        "rbi"
+      ]
+    },
+    "rbi-trend-progress-nbfc-gold-september-2026": {
+      "title": "RBI data on NBFC gold advances",
+      "regulators": [
+        "rbi"
+      ]
+    },
+    "shriram-finance-ncd-allotment-2026-12-28": {
+      "title": "Shriram Finance private placement of NCDs",
+      "regulators": []
+    },
+    "rbi-gsec-auction-2027-01-01": {
+      "title": "RBI auction of government securities",
+      "regulators": [
+        "rbi"
+      ]
+    },
+    "zavo-young-borrowers-debt-settlement-2026-12": {
+      "title": "Debt-settlement requests from younger borrowers",
+      "regulators": []
+    },
+    "dfs-psb-credit-flow-2026-12": {
+      "title": "Finance ministry review of public sector bank credit",
+      "regulators": [
+        "govt"
+      ]
+    },
+    "rbi-unified-lending-interface-2026-12": {
+      "title": "RBI Unified Lending Interface",
+      "regulators": [
+        "rbi"
+      ]
+    },
+    "digital-lending-sachet-complaints-2026-12": {
+      "title": "Digital lending complaints and NBFC enforcement",
+      "regulators": [
+        "govt",
+        "rbi"
+      ]
+    },
+    "rbi-penalty-up-money-2026-12": {
+      "title": "RBI penalty on UP Money",
+      "regulators": [
+        "rbi"
+      ]
     }
   },
   "2026-10-23-rules-35": {
