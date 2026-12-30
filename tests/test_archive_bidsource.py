@@ -173,7 +173,8 @@ class BidSource(unittest.TestCase):
             if not old.exists() or not d.get("mfl_ncd"):
                 continue
             prev = json.loads(old.read_text(encoding="utf-8")).get("mfl_ncd")
-            if not prev:
+            # Tranche I history is filtered later by content_upgrade (bids_keep), so compare Tranche II only
+            if not prev or prev.get("issue") != "Tranche II" or not prev.get("bids"):
                 continue
             self.assertEqual([(b["date"], b["times_subscribed"]) for b in d["mfl_ncd"]["bids"]],
                              [(b["date"], b["times_subscribed"]) for b in prev["bids"]], d["id"])
