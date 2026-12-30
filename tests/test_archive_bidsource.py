@@ -6,6 +6,7 @@ Writes nothing inside the repo (fixtures live in a temp dir).
 from __future__ import annotations
 
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -174,7 +175,9 @@ class BidSource(unittest.TestCase):
                 continue
             prev = json.loads(old.read_text(encoding="utf-8")).get("mfl_ncd")
             # Tranche I history is filtered later by content_upgrade (bids_keep), so compare Tranche II only
-            if not prev or prev.get("issue") != "Tranche II" or not prev.get("bids"):
+            text = (p / "01-daily-watch.md").read_text(encoding="utf-8")
+            # an edition that no longer restates the bid series (30 Dec draft) drops the carried points on purpose
+            if not prev or prev.get("issue") != "Tranche II" or not prev.get("bids") or not re.search(r"<!--\s*ncd:[^>]*bids=", text):
                 continue
             self.assertEqual([(b["date"], b["times_subscribed"]) for b in d["mfl_ncd"]["bids"]],
                              [(b["date"], b["times_subscribed"]) for b in prev["bids"]], d["id"])
