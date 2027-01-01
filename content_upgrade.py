@@ -1402,7 +1402,12 @@ def split_stories(obj, newest):
             arch.setdefault(s["closed"][:7], {})[k] = s
     files = {f"stories/archive-{m}.json": {"schema_version": 1, "generated": obj["generated"], "stories": v}
              for m, v in sorted(arch.items())}
-    out = dict(obj, stories=hot, archives=[f"data/{n}" for n in files],
+    # archives[] entries are objects {file, month, count, bytes} (tests/review_checks.py reads "file");
+    # readers also accept the older plain-path form.
+    out = dict(obj, stories=hot, archives=[
+        {"file": f"data/{n}", "month": n[len("stories/archive-"):-len(".json")],
+         "count": len(files[n]["stories"]), "bytes": len(json.dumps(files[n], ensure_ascii=False).encode("utf-8"))}
+        for n in files],
                archived={k: m for m, v in arch.items() for k in v})
     return out, files
 

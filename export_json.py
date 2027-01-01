@@ -1207,6 +1207,7 @@ def parse_ncd(text: str, edition: str):
                 return True, None
             ov = _kv(body)
     rows, prose, in_mfl, in_story = [], [], False, False
+    bid_src = {}  # bid date -> source the markdown cites on that bid's own table row
     for l in lines:
         if re.match(r"^#{2,3}\s", l):
             in_mfl = bool(_MFL_HEAD.match(l)) and not re.search(r"muthoot finance\b", l, re.I)
@@ -1256,6 +1257,8 @@ def parse_ncd(text: str, edition: str):
             bm = re.search(r"([\d.]+)\s*(?:×|x\b|times)", _plain(val))
             if bm:
                 o["bids"].append({"date": asof or edition, "times_subscribed": float(bm.group(1))})
+                if links:
+                    bid_src[asof or edition] = {"name": source_name(links[0][1], links[0][0]), "url": links[0][1]}
             if links and not o["source"]:
                 o["source"] = {"name": source_name(links[0][1], links[0][0]), "url": links[0][1]}
         elif re.search(r"\bsize\b|green", label) and not re.search(r"minimum|\bmin\b|shelf", label):
@@ -1296,6 +1299,8 @@ def parse_ncd(text: str, edition: str):
         for t, url in _links(" ".join(prose)):
             o["source"] = {"name": source_name(url, t), "url": url}
             break
+    structured = bool(o["bids"])  # a Bids row in this edition's MFL table
+    prose_bids = []
     if ov:
         for k in ("issue", "rating", "coupon_range"):
             if k in ov:
@@ -1311,6 +1316,7 @@ def parse_ncd(text: str, edition: str):
                 o["size_cr"] = None
         if "bids" in ov:  # bids=2026-10-30:1.86,2026-10-29:1.67
             o["bids"] = []
+            structured = True
             for part in ov["bids"].split(","):
                 if ":" in part:
                     d, x = part.split(":", 1)
@@ -1323,6 +1329,20 @@ def parse_ncd(text: str, edition: str):
             o["source"] = {"name": source_name(ov["source"]), "url": ov["source"]}
         if "status" in ov:
             word = ov["status"].lower()
+    # Source cited for this edition's own bid figures: the override's source= (it sits beside bids=), else the
+    # Bids row's own link. Never a source picked up from unrelated prose.
+    own_src = None
+    if ov and "source" in ov and ov["source"].startswith("http"):
+        own_src = {"name": source_name(ov["source"]), "url": ov["source"]}
+    for b in o["bids"]:
+        src = bid_src.get(b["date"]) or own_src
+        if src:
+            b["source"] = dict(src)
+    if not structured:
+        prose_bids = _prose_bids(prose, edition)
+    o["_bid_cite"] = "structured" if structured else ("prose" if prose_bids else "none")
+    if prose_bids:
+        o["bids"] = prose_bids
     st = None
     if word in ("closed", "closes") and o["close"] and o["close"] < edition:
         st = "closed"
@@ -1336,6 +1356,37 @@ def parse_ncd(text: str, edition: str):
     if not any(o[k] for k in ("issue", "open", "close", "size_cr", "bids", "rating")):
         return False, None
     return True, o
+
+
+_PROSE_BID = re.compile(r"\bbids?\b[^.;]{0,40}?\b(?:stood at|at|reached|were|was)\s+([\d.]+)\s*(?:×|x\b|times\b)", re.I)
+_PROSE_ON = re.compile(r"\bon\s+(\d{1,2})\s+([A-Za-z]{3})[a-z]*\.?(?:,?\s+(\d{4}))?", re.I)
+
+
+def _prose_bids(prose: list, edition: str) -> list:
+    """Bid figures stated in the MFL section's prose, each with the source linked in the same sentence.
+    A sentence with no link cites no source, so its figure is left out."""
+    out = []
+    for line in prose:
+        for sent in re.split(r"(?<=[.!?])\s+(?=[A-Z(\[*])", line):
+            if not re.search(r"\bbids?\b", sent, re.I) or re.search(r"muthoot finance\b", sent, re.I):
+                continue
+            m = _PROSE_BID.search(_plain(sent))
+            if not m:
+                continue
+            links = _links(sent)
+            if not links:
+                continue
+            date = edition
+            dm = _PROSE_ON.search(_plain(sent))
+            if dm and _MON.get(dm.group(2).lower()[:3]):
+                date = _mkdate(dm.group(1), _MON.get(dm.group(2).lower()[:3]), dm.group(3), edition) or edition
+            try:
+                val = float(m.group(1))
+            except ValueError:
+                continue
+            out.append({"date": date, "times_subscribed": val,
+                        "source": {"name": source_name(links[-1][1], links[-1][0]), "url": links[-1][1]}})
+    return out
 
 
 def _public_ncd(day_id: str):
@@ -1352,6 +1403,11 @@ def _public_ncd(day_id: str):
             except (ValueError, OSError):
                 return None
     return None
+
+
+def _is_bid_page(src) -> bool:
+    u = (src or {}).get("url") or "" if isinstance(src, dict) else ""
+    return bool(re.search(r"DisplayIPO|bid", u, re.I))
 
 
 def ncd_days(days: list, raw_root, fallback=None) -> None:
@@ -1379,10 +1435,25 @@ def ncd_days(days: list, raw_root, fallback=None) -> None:
                     for k in ("size_cr", "rating", "coupon_range"):
                         if o[k] is None and pub.get(k) is not None:
                             o[k] = pub[k]
+            cite = o.pop("_bid_cite", "structured")
             book = hist.setdefault(key, {})
-            for b in o["bids"]:
-                book[b["date"]] = b["times_subscribed"]
-            o["bids"] = [{"date": k, "times_subscribed": v} for k, v in sorted(book.items()) if k <= d["id"]]
+            if cite == "structured":
+                # this edition restates the bid series: add its own sourced figures, carry earlier sourced points
+                # forward with the source they were cited with
+                for b in o["bids"]:
+                    if b.get("source"):
+                        book[b["date"]] = {"times_subscribed": b["times_subscribed"], "source": b["source"]}
+                o["bids"] = [dict({"date": k}, **v) for k, v in sorted(book.items()) if k <= d["id"]]
+            else:
+                # no bid series in this edition: never carry earlier bids forward. Keep only a figure this
+                # edition's prose states with its own source link.
+                o["bids"] = [b for b in o["bids"] if b.get("source") and b["date"] <= d["id"]] if cite == "prose" else []
+            srcs = {json.dumps(b["source"], sort_keys=True) for b in o["bids"]}
+            if o["bids"]:
+                # the card's source line describes the bids: show it only when every bid cites the same source
+                o["source"] = json.loads(next(iter(srcs))) if len(srcs) == 1 else None
+            elif cite != "structured" and _is_bid_page(o.get("source")):
+                o["source"] = None  # a bid-details page is not a source for an edition that shows no bids
             d["mfl_ncd"] = o
         except Exception as exc:  # never fatal
             print(f"export_json: mfl_ncd skipped for {d.get('id')}: {exc}", file=sys.stderr)

@@ -72,7 +72,9 @@ def check_ncd(n, where):
     if set(n) != NCD_KEYS: err(f"{where}: mfl_ncd keys {sorted(n)}")
     if n.get("status") not in ("open", "closed", "upcoming", None): err(f"{where}: mfl_ncd status")
     for b in n.get("bids") or []:
-        if set(b) != {"date", "times_subscribed"} or not ISO.match(str(b.get("date"))): err(f"{where}: mfl_ncd bid {b}")
+        # optional per-bid source {name, url}: the source the edition markdown cites for that figure (30 Dec 2026 fix)
+        if not {"date", "times_subscribed"} <= set(b) or set(b) - {"date", "times_subscribed", "source"} or not ISO.match(str(b.get("date"))): err(f"{where}: mfl_ncd bid {b}")
+        if "source" in b and (not isinstance(b["source"], dict) or set(b["source"]) != {"name", "url"}): err(f"{where}: mfl_ncd bid source {b.get('source')}")
         if b.get("times_subscribed") is not None and not isinstance(b["times_subscribed"], (int, float)): err(f"{where}: bid value")
     if n.get("source") is not None and set(n["source"]) != {"name", "url"}: err(f"{where}: mfl_ncd source")
     if "muthoot finance" in json.dumps(n).lower(): err(f"{where}: mfl_ncd mentions Muthoot Finance")

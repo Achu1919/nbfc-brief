@@ -115,13 +115,16 @@ var NCDL='Status only; not an offer or a recommendation';
 function ncdCard(){var N=M().ext&&M().ext.mfl_ncd;
   if(N&&typeof N==='object'){var B=Array.isArray(N.bids)?N.bids.filter(function(b){return b&&b.date&&typeof b.times_subscribed==='number';}):[];
     var facts=[['Issue',N.issue],['Opens',N.open&&NB.shortDay(N.open)],['Closes',N.close&&NB.shortDay(N.close)],['Size',N.size_cr!=null?'\u20b9'+Number(N.size_cr).toLocaleString('en-IN')+' cr':''],['Rating',N.rating],['Coupon',N.coupon_range],['Status',N.status&&String(N.status).charAt(0).toUpperCase()+String(N.status).slice(1)]].filter(function(x){return x[1];});
+    /* per-bid source (bids[].source {name,url}, 30 Dec 2026): the source that edition cited for that figure */
+    var bsrc=function(b){var s=b.source;if(!s)return null;if(typeof s==='string')return /^https?:/.test(s)?{l:'source',u:s}:null;return typeof s==='object'&&s.url?{l:s.name||'source',u:s.url}:null;};
+    var anyBS=B.some(function(b){return !!bsrc(b);});
     var ch='';if(B.length){var mx=Math.max.apply(0,B.map(function(b){return b.times_subscribed;}).concat([1])),w=300,hh=96,bw=w/B.length;
       ch='<figure class="ncdc"><svg viewBox="0 0 '+w+' '+(hh+18)+'" width="100%" height="'+(hh+18)+'" role="img" aria-label="Subscription by day: '+esc(B.map(function(b){return NB.dm(b.date)+' '+b.times_subscribed+' times';}).join(', '))+'">'+
         B.map(function(b,i){var h=Math.max(2,Math.round(hh*b.times_subscribed/mx)),x=i*bw+bw*.18;return '<rect x="'+x.toFixed(1)+'" y="'+(hh-h)+'" width="'+(bw*.64).toFixed(1)+'" height="'+h+'" rx="3"/><text x="'+(x+bw*.32).toFixed(1)+'" y="'+(hh+14)+'" text-anchor="middle">'+esc(NB.dm(b.date))+'</text>';}).join('')+'</svg>'+
-        '<figcaption class="num">'+esc(B.map(function(b){return NB.dm(b.date)+': '+b.times_subscribed+'x';}).join(' \u00b7 '))+'</figcaption></figure>';}
+        '<figcaption class="num">'+B.map(function(b){var t=esc(NB.dm(b.date)+': '+b.times_subscribed+'x'),bs=anyBS?bsrc(b):null;return t+(anyBS?' ('+(bs?srcA(bs):'source not cited')+')':'');}).join(' \u00b7 ')+'</figcaption></figure>';}
     var src=N.source&&(N.source.url||typeof N.source==='string')?(typeof N.source==='string'?{l:'source',u:N.source}:{l:N.source.name||'source',u:N.source.url}):null;
     return '<section aria-labelledby="h-ncd"><div class="sec" data-st><h2 id="h-ncd">NCD issue</h2><span class="aside">'+NCDL+'</span></div><div class="g card ncd" data-st>'+
-      '<p class="ncdl">'+NCDL+'</p>'+(facts.length?'<dl class="rf">'+facts.map(function(x){return '<div><dt>'+x[0]+'</dt><dd>'+esc(String(x[1]))+'</dd></div>';}).join('')+'</dl>':'')+ch+(src?'<p class="by">Source: '+srcA(src)+'</p>':'')+'</div></section>';}
+      '<p class="ncdl">'+NCDL+'</p>'+(facts.length?'<dl class="rf">'+facts.map(function(x){return '<div><dt>'+x[0]+'</dt><dd>'+esc(String(x[1]))+'</dd></div>';}).join('')+'</dl>':'')+ch+(src&&src.u&&(!B.length||!anyBS||B.every(function(b){var bs=bsrc(b);return bs&&bs.u===src.u;}))?'<p class="by">Source: '+srcA(src)+'</p>':'')+'</div></section>';}
   var d=hubDocs('muthoot-fincorp').filter(function(x){return (x.tg.topics||[]).indexOf('ncd')>=0||/\bNCD/.test(x.t);})[0];if(!d)return '';
   return '<section aria-labelledby="h-ncd"><div class="sec" data-st><h2 id="h-ncd">NCD status</h2><span class="aside">latest mention \u00b7 '+esc(NB.shortDay(d.d))+'</span></div><div class="g card ncd" data-tap data-st>'+
     '<p class="ncdl">'+NCDL+'</p><h3><a class="tap-a" href="'+esc(d.h)+'">'+esc(clip(ttl(d.t),160))+'</a></h3>'+(summ(d)?'<p class="sum">'+esc(summ(d))+'</p>':'')+

@@ -96,6 +96,15 @@ def aggregator_errors(data_dir: Path):
     return errs
 
 
+def archive_path(a):
+    """stories.json archives[] entry -> path. Accepts {"file": ...} (current) or a plain path string (older exports)."""
+    if isinstance(a, str):
+        return a or None
+    if isinstance(a, dict) and isinstance(a.get("file"), str):
+        return a["file"] or None
+    return None
+
+
 def thread_errors(data_dir: Path):
     errs = []
     smap = json.loads((data_dir / "story_map.json").read_text(encoding="utf-8"))
@@ -107,10 +116,11 @@ def thread_errors(data_dir: Path):
     so = json.loads((data_dir / "stories.json").read_text(encoding="utf-8"))
     stories = dict(so.get("stories") or {})
     for a in so.get("archives") or []:
-        f = data_dir.parent / a["file"] if isinstance(a, dict) and a.get("file") else None
+        rel = archive_path(a)
+        f = data_dir.parent / rel if rel else None
         if f and f.exists():
             stories.update(json.loads(f.read_text(encoding="utf-8")).get("stories") or {})
-    listed = {Path(a["file"]).name for a in so.get("archives") or [] if isinstance(a, dict) and a.get("file")}
+    listed = {Path(archive_path(a)).name for a in so.get("archives") or [] if archive_path(a)}
     for f in (data_dir / "stories").glob("*.json") if (data_dir / "stories").exists() else []:
         if f.name not in listed:
             errs.append(f"data/stories/{f.name}: not listed in stories.json archives[] (stale)")
