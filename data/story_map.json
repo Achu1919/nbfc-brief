@@ -1511,6 +1511,36 @@
     "rbi-re-cyber-incidents-2026-12": {
       "title": "Cyber incidents at RBI-regulated entities",
       "regulators": []
+    },
+    "rbi-fsr-gold-loan-ltv-2026-12": {
+      "title": "RBI Financial Stability Report on gold-loan LTV",
+      "regulators": [
+        "rbi"
+      ]
+    },
+    "rbi-fsr-nbfc-stress-test-2026-12": {
+      "title": "RBI stress test of NBFCs",
+      "regulators": [
+        "rbi"
+      ]
+    },
+    "gold-loan-lender-shares-fsr-2026-12": {
+      "title": "Gold-loan lender shares after the stability report",
+      "regulators": []
+    },
+    "bank-deposit-rates-nov-2026-12": {
+      "title": "Bank deposit and lending rates",
+      "regulators": [
+        "rbi"
+      ]
+    },
+    "iifl-ncd-private-placement-2026-12": {
+      "title": "IIFL Finance private placement of debentures",
+      "regulators": []
+    },
+    "gold-price-annual-fall-2026-12": {
+      "title": "Gold price and gold-loan collateral",
+      "regulators": []
     }
   },
   "2026-10-23-rules-35": {
