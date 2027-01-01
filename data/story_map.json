@@ -1479,6 +1479,38 @@
       "regulators": [
         "rbi"
       ]
+    },
+    "rbi-nbfc-branch-closure-draft-2026-12": {
+      "title": "RBI draft rules on NBFC branch closures",
+      "regulators": [
+        "rbi"
+      ],
+      "next": {
+        "date": "2027-01-19",
+        "date_text": "19 Jan 2027",
+        "known_from": "2026-12-30",
+        "what": "Comments due on the RBI draft NBFC branch-closure amendments",
+        "source": {
+          "name": "RBI press release",
+          "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64278"
+        }
+      }
+    },
+    "gold-loan-parliament-reply-2026-12": {
+      "title": "Government data on bank and NBFC gold loans",
+      "regulators": []
+    },
+    "crisil-mfi-el-nino-2026-12": {
+      "title": "Weather risk to microfinance asset quality",
+      "regulators": []
+    },
+    "muthoot-microfin-director-reappointment-2026-12": {
+      "title": "Muthoot Microfin independent director re-appointment",
+      "regulators": []
+    },
+    "rbi-re-cyber-incidents-2026-12": {
+      "title": "Cyber incidents at RBI-regulated entities",
+      "regulators": []
     }
   },
   "2026-10-23-rules-35": {
