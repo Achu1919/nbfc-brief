@@ -1541,6 +1541,32 @@
     "gold-price-annual-fall-2026-12": {
       "title": "Gold price and gold-loan collateral",
       "regulators": []
+    },
+    "rbi-forex-swap-facility-inflows-2027-01": {
+      "title": "RBI special forex swap facility inflows",
+      "regulators": [
+        "rbi"
+      ]
+    },
+    "northern-arc-direct-lending-2027-01": {
+      "title": "Northern Arc Capital direct lending plans",
+      "regulators": []
+    },
+    "nhb-prime-lending-rate-2027-01": {
+      "title": "NHB prime lending rate",
+      "regulators": [
+        "nhb"
+      ]
+    },
+    "bank-q3fy27-credit-deposit-gap": {
+      "title": "Bank credit and deposit growth in quarterly updates",
+      "regulators": []
+    },
+    "rbi-digital-initiatives-2027-01": {
+      "title": "RBI digital reporting initiatives",
+      "regulators": [
+        "rbi"
+      ]
     }
   },
   "2026-10-23-rules-35": {
